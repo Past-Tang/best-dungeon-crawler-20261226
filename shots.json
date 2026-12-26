@@ -1,0 +1,6 @@
+[
+  { "name": "1-torchlit-dungeon-combat-and-loot.jpg", "query": "?shot=combat&seed=101" },
+  { "name": "2-inventory-gear-and-treasure-reliquary.jpg", "query": "?shot=reliquary&seed=202" },
+  { "name": "3-floor2-alchemical-catacomb-battle.jpg", "query": "?shot=catacomb&seed=303" },
+  { "name": "4-sanctum-colossus-boss-showdown.jpg", "query": "?shot=colossus&seed=404" }
+]

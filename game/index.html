@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embervault: The Sunken Astrolabe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./dungeon-hud.css">
+</head>
+<body>
+  <div id="dungeon-viewport">
+    <canvas id="dungeon-canvas" aria-label="Embervault 3D isometric torchlit dungeon crawler"></canvas>
+    <div id="world-overlay-layer" aria-hidden="true"></div>
+  </div>
+
+  <div id="hud-root">
+    <section id="hud-health-panel" aria-label="Hero vitality and floor status">
+      <div class="hero-crest-row">
+        <div class="hero-crest-badge" id="hero-weapon-emblem">⚔</div>
+        <div class="hero-identity-box">
+          <div class="hero-title-line">
+            <span class="hero-name-tag">SOLENNE</span>
+            <span class="floor-depth-pill" id="hud-floor-badge">FLOOR I · CHAMBER 1/6</span>
+          </div>
+          <div class="vital-bar-track vital-hp-track">
+            <div class="vital-bar-fill vital-hp-fill" id="hud-hp-fill"></div>
+            <span class="vital-bar-text" id="hud-hp-text">150 / 150 HP</span>
+          </div>
+          <div class="vital-bar-track vital-ward-track">
+            <div class="vital-bar-fill vital-ward-fill" id="hud-ward-fill"></div>
+            <span class="vital-bar-text" id="hud-ward-text">100 / 100 WARD</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats-strip">
+        <span class="stat-chip gold-chip" id="hud-gold-text">🪙 120 G</span>
+        <span class="stat-chip atk-chip" id="hud-atk-text">⚔ 38 ATK</span>
+        <span class="stat-chip crit-chip" id="hud-crit-text">✦ 22% CRIT</span>
+        <span class="stat-chip room-chip" id="hud-room-name">Astrolabe Vault</span>
+      </div>
+    </section>
+
+    <section id="hud-boss-banner" class="hidden" aria-label="Boss vitality">
+      <div class="boss-title-row">
+        <span class="boss-skull-icon">♛</span>
+        <span id="hud-boss-name">VAELGOR, THE BRASS BELL-COLOSSUS</span>
+        <span class="boss-phase-tag" id="hud-boss-phase">PHASE II · RESONANCE</span>
+      </div>
+      <div class="boss-hp-track">
+        <div class="boss-hp-fill" id="hud-boss-fill"></div>
+        <span class="boss-hp-text" id="hud-boss-text">1,420 / 2,200 HP</span>
+      </div>
+    </section>
+
+    <div id="hud-room-objective">
+      <span id="hud-objective-text">⚔ Clear Vault Foes to Unseal Next Door</span>
+    </div>
+
+    <aside id="hud-minimap-card" aria-label="Explored dungeon floor minimap">
+      <div class="minimap-header">
+        <span id="minimap-floor-title">FLOOR I MAP</span>
+        <span class="minimap-explored-count" id="minimap-room-progress">3/6 ROOMS</span>
+      </div>
+      <canvas id="hud-minimap-canvas" width="212" height="148"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot-you"></i>Hero</span>
+        <span><i class="dot-foe"></i>Foes</span>
+        <span><i class="dot-loot"></i>Loot</span>
+        <span><i class="dot-door"></i>Next Door</span>
+      </div>
+    </aside>
+
+    <aside id="inventory-gear-drawer" class="hidden" aria-label="Character equipment and 12-slot backpack">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-eyebrow">LANTERN-VANGUARD ARMORY</div>
+          <h2 class="drawer-title">EQUIPPED GEAR &amp; INVENTORY</h2>
+        </div>
+        <button type="button" id="drawer-close-btn" class="drawer-close-pill">[I] CLOSE</button>
+      </div>
+
+      <div class="equipped-loadout-grid" id="drawer-equipped-slots"></div>
+
+      <div class="weapon-modifier-callout" id="drawer-weapon-callout">
+        <div class="callout-header" id="drawer-callout-title">GEAR CHANGES FIGHT · STORMGLASS TWIN-GLAIVE</div>
+        <div class="callout-body" id="drawer-callout-desc">Converts primary strike into a 360° Electric Vortex Spin that arcs Chain Lightning to 3 nearby foes.</div>
+      </div>
+
+      <div class="backpack-section-header">
+        <span>BACKPACK LOOT (12 SLOTS · CLICK TO EQUIP / USE)</span>
+        <span id="drawer-bag-count">6 / 12</span>
+      </div>
+      <div class="backpack-grid" id="drawer-backpack-grid"></div>
+
+      <div class="drawer-compare-footer" id="drawer-compare-box">
+        Click any weapon, shield, charm, or vial to equip or quaff immediately.
+      </div>
+    </aside>
+
+    <nav id="hud-inventory-belt" aria-label="Quick gear and inventory belt">
+      <div class="belt-slots-row" id="hud-belt-slots"></div>
+      <div class="controls-hint-row">
+        <span><b>WASD</b> Move</span>
+        <span><b>Click</b> Aimed Attack</span>
+        <span><b>R-Click</b> Special</span>
+        <span><b>Space</b> Dash</span>
+        <span><b>E</b> Loot / Door</span>
+        <span><b>Q</b> Vial</span>
+        <span><b>I</b> Bag</span>
+      </div>
+    </nav>
+
+    <div id="dungeon-modal-banner" class="hidden" role="dialog" aria-live="assertive">
+      <div class="modal-card">
+        <div class="modal-eyebrow" id="modal-eyebrow">EMBERVAULT CHRONICLE</div>
+        <h1 class="modal-heading" id="modal-heading">SANCTUM CONQUERED</h1>
+        <p class="modal-summary" id="modal-summary"></p>
+        <button type="button" id="modal-action-btn" class="modal-cta-btn">DESCEND ANEW [ENTER]</button>
+      </div>
+    </div>
+  </div>
+
+  <p id="sr-status" role="status" aria-live="polite"></p>
+  <script type="module" src="./src/dungeon-main.js"></script>
+</body>
+</html>
