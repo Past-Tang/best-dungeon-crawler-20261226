@@ -378,7 +378,7 @@ export function createDungeonHudController(handlers) {
         const unlocked = df.door.unlocked || room.cleared;
         const dist = Math.hypot(hero.x - df.interactPos.x, hero.z - df.interactPos.z);
         const prefix = unlocked ? (dist < 2.2 ? '[E] ENTER ' : 'OPEN · ') : `SEALED (${aliveCount}) · `;
-        const y = avoidOverlapY(clampedX, Math.max(52, pos.y));
+        const y = avoidOverlapY(clampedX, Math.max(68, pos.y));
         fragments.push(
           `<div class="world-door-banner${unlocked ? '' : ' door-locked'}" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">${df.door.rewardIcon} ${prefix}${df.door.rewardLabel}</div>`,
         );

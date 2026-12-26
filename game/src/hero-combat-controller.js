@@ -1,6 +1,6 @@
 // Hero movement, collision sliding, invulnerable dash-roll, aimed weapon combos, special skills, and flask healing.
 import { computeHeroGearStats, createCatalogItem } from './gear-and-loot-catalog.js';
-import { damageDestructibleProp } from './torchlight-room-builder.js';
+import { damageDestructibleProp, igniteNearestUnlitBrazier } from './torchlight-room-builder.js';
 import { applyDamageToMonster } from './monster-ai-director.js';
 
 export function createInitialHeroState() {
@@ -175,20 +175,45 @@ export function applyDamageToHero(hero, rawDamage, vfx, audio, tag = '') {
   return mitigated;
 }
 
-function smashNearbyProps(hero, aimAngle, range, arcRad, roomScene, onPropBroken, vfx, audio) {
+function smashNearbyProps(hero, aimAngle, range, arcRad, roomScene, monsters, onPropBroken, vfx, audio) {
   if (!roomScene) return;
+  const ignitedBrazier = igniteNearestUnlitBrazier(
+    roomScene,
+    hero.x + Math.sin(aimAngle) * 1.35,
+    hero.z + Math.cos(aimAngle) * 1.35,
+    range + 0.6,
+  );
+  if (ignitedBrazier) {
+    hero.ward = Math.min(hero.maxWard, hero.ward + 18);
+    vfx.spawnShockwaveRing(ignitedBrazier.x, ignitedBrazier.z, 3.1, 0xffaa33, 0.45);
+    vfx.spawnFloatingDamageText(ignitedBrazier.x, 1.85, ignitedBrazier.z, 'BRAZIER LIT · FOES EXPOSED!', 'dmg-crit');
+    audio.playSpecialNova();
+    for (const m of monsters) {
+      if (m.alive && Math.hypot(m.x - ignitedBrazier.x, m.z - ignitedBrazier.z) <= 3.5) {
+        m.exposedTimer = 4.5;
+      }
+    }
+  }
+
   for (const [propId, entry] of roomScene.propEntries.entries()) {
     const dx = entry.prop.x - hero.x;
     const dz = entry.prop.z - hero.z;
     const dist = Math.hypot(dx, dz);
-    if (dist > range + 0.55) continue;
+    if (dist > range + 0.65) continue;
     const angle = Math.atan2(dx, dz);
-    let diff = Math.atan2(Math.sin(angle - aimAngle), Math.cos(angle - aimAngle));
-    if (Math.abs(diff) <= arcRad * 0.55 || dist < 1.1) {
+    const diff = Math.atan2(Math.sin(angle - aimAngle), Math.cos(angle - aimAngle));
+    if (Math.abs(diff) <= arcRad * 0.58 || dist < 1.2) {
       const broken = damageDestructibleProp(roomScene, propId, 30);
       if (broken) {
-        vfx.spawnHitSparks(broken.x, 0.5, broken.z, 0xffb957, 10);
-        audio.playBarrelSmash();
+        if (broken.isOilUrn) {
+          vfx.spawnIgnitedFireZone(broken.x, broken.z, 2.05, 4.4);
+          vfx.spawnHitSparks(broken.x, 0.6, broken.z, 0xff7b24, 16);
+          vfx.spawnFloatingDamageText(broken.x, 1.55, broken.z, 'OIL URN IGNITED!', 'dmg-crit');
+          audio.playSpecialNova();
+        } else {
+          vfx.spawnHitSparks(broken.x, 0.5, broken.z, 0xffb957, 10);
+          audio.playBarrelSmash();
+        }
         onPropBroken(broken);
       }
     }
@@ -232,7 +257,7 @@ export function performAimedWeaponAttack(context) {
         kind: 'astral_bolt',
       });
     }
-    smashNearbyProps(hero, aimAngle, 2.1, Math.PI, roomScene, onPropBroken, vfx, audio);
+    smashNearbyProps(hero, aimAngle, 2.2, Math.PI, roomScene, monsters, onPropBroken, vfx, audio);
     audio.playSpellVolley();
     return true;
   }
@@ -270,7 +295,7 @@ export function performAimedWeaponAttack(context) {
     });
   }
 
-  smashNearbyProps(hero, aimAngle, weapon.range, arcRad, roomScene, onPropBroken, vfx, audio);
+  smashNearbyProps(hero, aimAngle, weapon.range, arcRad, roomScene, monsters, onPropBroken, vfx, audio);
 
   const hitMonsters = [];
   for (const m of monsters) {

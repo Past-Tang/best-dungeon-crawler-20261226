@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.min.js';
 import { applyDamageToMonster } from './monster-ai-director.js';
 import { applyDamageToHero } from './hero-combat-controller.js';
+import { getRadialGlowTexture } from './procedural-dungeon-textures.js';
 
 export function createCombatVfxManager(scene, rng) {
   const root = new THREE.Group();
@@ -14,9 +15,36 @@ export function createCombatVfxManager(scene, rng) {
   const telegraphCircles = [];
   const shockwaveRings = [];
   const dashGhosts = [];
+  const fireZones = [];
   const sparks = [];
   const floatingTexts = [];
   let hitStopTimer = 0;
+
+  function buildTaperedArcGeometry(arcRad, range, minInnerRatio, maxInnerRatio, segments = 32) {
+    const positions = [];
+    const indices = [];
+    for (let i = 0; i <= segments; i += 1) {
+      const t = i / segments;
+      const theta = -arcRad * 0.5 + arcRad * t;
+      // Taper smoothly from sharp trailing tail to broad blazing leading edge
+      const taper = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.92);
+      const innerR = range * (maxInnerRatio - (maxInnerRatio - minInnerRatio) * taper);
+      const outerR = range * (0.9 + 0.12 * taper);
+      const c = Math.cos(theta);
+      const s = Math.sin(theta);
+      positions.push(c * innerR, 0, s * innerR);
+      positions.push(c * outerR, 0.04 * taper, s * outerR);
+      if (i < segments) {
+        const b = i * 2;
+        indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+      }
+    }
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geom.setIndex(indices);
+    geom.computeVertexNormals();
+    return geom;
+  }
 
   function triggerHitStop(duration = 0.035) {
     hitStopTimer = Math.max(hitStopTimer, duration);
@@ -30,44 +58,114 @@ export function createCombatVfxManager(scene, rng) {
     return false;
   }
 
-  function spawnMeleeSlashArc({ x, z, aimAngle, arcRad, range, primaryHex, secondaryHex }) {
+  function spawnMeleeSlashArc({ x, z, aimAngle, arcRad, range, primaryHex, secondaryHex, comboDir = 1 }) {
     const group = new THREE.Group();
-    group.position.set(x, 0.78, z);
+    group.position.set(x, 0.84, z);
+    // Custom tapered geom has theta=0 along +X; rotating around +Y by (aimAngle - PI/2) maps +X to (sin(aimAngle), 0, cos(aimAngle))
     group.rotation.y = aimAngle - Math.PI / 2;
+    if (comboDir < 0) group.scale.z = -1;
 
     const isFullSpin = arcRad >= 6.0;
     const outerMat = new THREE.MeshBasicMaterial({
       color: primaryHex,
       transparent: true,
-      opacity: isFullSpin ? 0.46 : 0.72,
+      opacity: isFullSpin ? 0.58 : 0.82,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const coreMat = new THREE.MeshBasicMaterial({
       color: secondaryHex,
       transparent: true,
-      opacity: isFullSpin ? 0.76 : 0.92,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
 
-    const innerStart = isFullSpin ? range * 0.76 : Math.max(0.95, range * 0.62);
-    const outerArc = new THREE.Mesh(
-      new THREE.RingGeometry(innerStart, range, 36, 1, -arcRad * 0.5, arcRad),
-      outerMat,
+    const bodyGeom = buildTaperedArcGeometry(
+      isFullSpin ? Math.PI * 1.72 : arcRad,
+      range,
+      isFullSpin ? 0.72 : 0.58,
+      0.95,
+      34,
     );
-    outerArc.rotation.x = -Math.PI / 2;
+    const outerArc = new THREE.Mesh(bodyGeom, outerMat);
 
-    const innerEdge = new THREE.Mesh(
-      new THREE.RingGeometry(range * 0.89, range * 1.02, 36, 1, -arcRad * 0.49, arcRad * 0.98),
-      coreMat,
+    const rimGeom = buildTaperedArcGeometry(
+      isFullSpin ? Math.PI * 1.72 : arcRad * 0.96,
+      range * 1.02,
+      0.88,
+      0.98,
+      34,
     );
-    innerEdge.rotation.x = -Math.PI / 2;
+    const innerEdge = new THREE.Mesh(rimGeom, coreMat);
     innerEdge.position.y = 0.025;
 
     group.add(outerArc, innerEdge);
     root.add(group);
-    slashArcs.push({ group, outerMat, coreMat, isFullSpin, age: 0, ttl: 0.24 });
+    slashArcs.push({ group, outerMat, coreMat, isFullSpin, age: 0, ttl: 0.25 });
+  }
+
+  function spawnIgnitedFireZone(x, z, radius = 2.0, duration = 4.2) {
+    const group = new THREE.Group();
+    group.position.set(x, 0.03, z);
+
+    const glowTex = getRadialGlowTexture('rgba(255, 138, 24, 0.65)', 'rgba(210, 48, 12, 0.22)');
+    const poolMat = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const glowDisc = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2.25, radius * 2.25), poolMat);
+    glowDisc.rotation.x = -Math.PI / 2;
+
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xff8c24,
+      transparent: true,
+      opacity: 0.86,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const scorchRing = new THREE.Mesh(new THREE.RingGeometry(radius * 0.86, radius * 0.96, 32), ringMat);
+    scorchRing.rotation.x = -Math.PI / 2;
+    scorchRing.position.y = 0.01;
+    group.add(glowDisc, scorchRing);
+
+    // Broken ceramic oil-urn shards + 10 multi-height dancing flame tongues
+    const shardMat = new THREE.MeshStandardMaterial({ color: 0x8f2418, roughness: 0.4 });
+    for (let s = 0; s < 5; s += 1) {
+      const ang = s * 1.25;
+      const shard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.07, 0.14), shardMat);
+      shard.position.set(Math.cos(ang) * radius * 0.45, 0.04, Math.sin(ang) * radius * 0.45);
+      shard.rotation.y = ang;
+      group.add(shard);
+    }
+
+    const flames = [];
+    const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff6e18, transparent: true, opacity: 0.88 });
+    const flameCoreMat = new THREE.MeshBasicMaterial({ color: 0xffe678 });
+    for (let i = 0; i < 10; i += 1) {
+      const ang = (i / 10) * Math.PI * 2 + (i % 2) * 0.25;
+      const dist = i < 2 ? i * 0.22 : radius * (0.34 + (i % 3) * 0.18);
+      const h = 0.48 + (i % 3) * 0.22;
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14 + (i % 2) * 0.05, h, 7),
+        i % 3 === 0 ? flameCoreMat : flameOuterMat,
+      );
+      cone.position.set(Math.cos(ang) * dist, h * 0.48, Math.sin(ang) * dist);
+      group.add(cone);
+      flames.push({ cone, phase: i * 0.92 });
+    }
+
+    const fireLight = new THREE.PointLight(0xff8c24, 5.4, 8.8, 1.6);
+    fireLight.position.set(0, 0.9, 0);
+    group.add(fireLight);
+
+    root.add(group);
+    fireZones.push({ x, z, radius, group, ringMat: poolMat, flames, fireLight, age: 0, ttl: duration, tickAcc: 0.45 });
   }
 
   function spawnChainLightningBolt(x1, z1, x2, z2, colorHex = 0x38efff) {
@@ -391,6 +489,43 @@ export function createCombatVfxManager(scene, rng) {
       }
     }
 
+    for (let i = fireZones.length - 1; i >= 0; i -= 1) {
+      const fz = fireZones[i];
+      fz.age += dt;
+      if (fz.age >= fz.ttl) {
+        root.remove(fz.group);
+        fireZones.splice(i, 1);
+        continue;
+      }
+      const fade = Math.min(1, (fz.ttl - fz.age) * 1.4);
+      fz.ringMat.opacity = 0.78 * fade;
+      fz.fireLight.intensity = 5.0 * fade * (1 + Math.sin(fz.age * 14) * 0.14);
+      for (const fl of fz.flames) {
+        fl.cone.scale.y = 0.82 + Math.sin(fz.age * 15 + fl.phase) * 0.28;
+      }
+      fz.tickAcc += dt;
+      if (fz.tickAcc >= 0.55) {
+        fz.tickAcc = 0;
+        for (const m of monsters) {
+          if (!m.alive) continue;
+          if (Math.hypot(m.x - fz.x, m.z - fz.z) <= fz.radius + m.radius) {
+            m.exposedTimer = 3.6;
+            applyDamageToMonster({
+              monster: m,
+              damage: 18,
+              isCrit: false,
+              vfx: api,
+              audio,
+              cameraRig,
+              onMonsterKilled,
+              tag: 'BURN!',
+              popStyle: 'dmg-crit',
+            });
+          }
+        }
+      }
+    }
+
     for (let i = sparks.length - 1; i >= 0; i -= 1) {
       const sp = sparks[i];
       sp.age += dt;
@@ -423,6 +558,7 @@ export function createCombatVfxManager(scene, rng) {
     telegraphCircles.length = 0;
     shockwaveRings.length = 0;
     dashGhosts.length = 0;
+    fireZones.length = 0;
     sparks.length = 0;
     floatingTexts.length = 0;
   }
@@ -433,6 +569,7 @@ export function createCombatVfxManager(scene, rng) {
     triggerHitStop,
     consumeHitStop,
     spawnMeleeSlashArc,
+    spawnIgnitedFireZone,
     spawnChainLightningBolt,
     spawnHeroProjectile,
     spawnEnemyProjectile,

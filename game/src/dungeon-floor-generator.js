@@ -82,6 +82,7 @@ export function generateDungeonFloorGraph(floorNumber, rng) {
           direction: d.dir,
           targetRoomId: target.id,
           targetKind: target.kind,
+          targetIsExit: Boolean(target.isFloorExit),
           targetTitle: target.title,
           rewardLabel: meta.doorTag,
           rewardIcon: meta.icon,

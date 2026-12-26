@@ -69,9 +69,11 @@ export function bootEmbervaultGame() {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.16;
+  renderer.toneMappingExposure = 1.24;
 
   const scene = new THREE.Scene();
   const cameraRig = createIsometricCameraRig(window.innerWidth, window.innerHeight);
@@ -481,6 +483,7 @@ export function bootEmbervaultGame() {
   if (shotName) {
     stageDeterministicScreenshot(shotName, {
       loadFloorAndRoom,
+      enterRoom,
       state,
       scene,
       vfx,

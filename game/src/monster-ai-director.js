@@ -19,13 +19,16 @@ export function applyDamageToMonster(params) {
   } = params;
   if (!monster || !monster.alive) return;
 
-  monster.hp = Math.max(0, monster.hp - damage);
+  const exposeMult = monster.exposedTimer > 0 ? 1.25 : 1.0;
+  const finalDamage = Math.round(damage * exposeMult);
+  monster.hp = Math.max(0, monster.hp - finalDamage);
   monster.hitFlashTimer = 0.055;
   const resist = monster.isBoss ? 0.15 : monster.isElite ? 0.45 : 1.0;
   monster.knockVx += knockX * resist;
   monster.knockVz += knockZ * resist;
 
-  const text = tag ? `-${damage} ${tag}` : `-${damage}`;
+  const suffix = tag || (monster.exposedTimer > 0 ? 'EXPOSED!' : '');
+  const text = suffix ? `-${finalDamage} ${suffix}` : `-${finalDamage}`;
   const cssClass = popStyle || (isCrit ? 'dmg-crit' : '');
   vfx.spawnFloatingDamageText(monster.x, monster.hpBarHeight + 0.18, monster.z, text, cssClass);
   vfx.spawnHitSparks(monster.x, 0.95, monster.z, isCrit ? 0xffcc3b : monster.accentHex, isCrit ? 11 : 6);
@@ -148,6 +151,7 @@ export function updateMonstersAndTelegraphs(context) {
     if (!m.alive) continue;
 
     updateMonsterHitFlash(m, dt);
+    if (m.exposedTimer > 0) m.exposedTimer = Math.max(0, m.exposedTimer - dt);
 
     // Apply decaying knockback impulse
     m.x += m.knockVx * dt;

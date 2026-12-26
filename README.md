@@ -10,7 +10,8 @@ Guide **Solenne, Lantern-Vanguard**, across three escalating subterranean floors
 
 ## Highlights
 
-- **Elevated 3D Isometric Cutaway Dungeon**: Jewel-tone carved indigo, viridian-jade, and royal-amethyst stone chambers illuminated by flickering amber wall braziers, warm floor light pools, and crisp contact shadows.
+- **Elevated 3D Isometric Cutaway Dungeon with Dynamic Cast Shadows**: Procedural bump-mapped chiseled flagstones, inlaid golden Astrolabe mosaics, interconnected see-through iron-portcullis archways revealing adjacent Treasure Reliquaries, Healing Shrines, and Descending Stone Stairwells, illuminated by warm flickering `PCFSoftShadowMap` braziers and rising ember sparks.
+- **Tactile Environmental Combat**: Shatter explosive Alchemical Oil Urns into blazing fire-zones and ignite unlit runic braziers to burn and expose foes (`+25%` damage vulnerability).
 - **Gear That Visibly Changes Combat**:
   - *Sunforged Broadsword*: Blazing `145°` golden-orange crescent cleave with heavy knockback and *Solar Judgement Slam*.
   - *Stormglass Twin-Glaive*: Whirling `360°` electric-cyan spin that arcs chain lightning across nearby monsters.

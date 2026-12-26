@@ -1,97 +1,107 @@
-// Sculpted 3D character rig for Solenne, Lantern-Vanguard, with dynamic 3D equipped weapon meshes and ground aim reticle.
+// Multi-part sculpted 3D knight rig for Solenne, Lantern-Vanguard, with shadow-casting Sun-Lantern Buckler and runed weapons.
 import * as THREE from '../vendor/three.min.js';
-import { createContactShadowDisc } from './torchlight-room-builder.js';
+import { createContactShadowDisc, enableShadowRecursive } from './torchlight-room-builder.js';
+import { getRadialGlowTexture } from './procedural-dungeon-textures.js';
 
 function buildWeaponMesh(weaponId) {
   const group = new THREE.Group();
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf2b63d, metalness: 0.78, roughness: 0.25 });
-  const gripMat = new THREE.MeshStandardMaterial({ color: 0x3b2820, roughness: 0.7 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4b93e, metalness: 0.84, roughness: 0.22 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xdce6f7, metalness: 0.86, roughness: 0.18 });
+  const gripMat = new THREE.MeshStandardMaterial({ color: 0x3b241c, roughness: 0.68 });
 
   if (weaponId === 'stormglass_glaive') {
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 1.95, 8), goldMat);
-    shaft.position.y = 0.65;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.046, 2.05, 10), goldMat);
+    shaft.position.y = 0.72;
     const cyanBladeMat = new THREE.MeshStandardMaterial({
-      color: 0x36eeff,
-      emissive: 0x16b8ff,
-      emissiveIntensity: 0.9,
-      roughness: 0.15,
-      metalness: 0.35,
+      color: 0x38f0ff,
+      emissive: 0x0ea8ff,
+      emissiveIntensity: 0.92,
+      roughness: 0.14,
+      metalness: 0.4,
     });
-    const upperBlade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.86, 5), cyanBladeMat);
-    upperBlade.scale.set(0.45, 1, 1.25);
-    upperBlade.position.set(0, 1.72, 0.06);
-    const lowerBlade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 5), cyanBladeMat);
-    lowerBlade.scale.set(0.45, 1, 1.15);
+    const upperBlade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.92, 6), cyanBladeMat);
+    upperBlade.scale.set(0.38, 1, 1.32);
+    upperBlade.position.set(0, 1.82, 0.08);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.34), cyanBladeMat);
+    wing.rotation.x = 0.4;
+    wing.position.set(0, 1.48, 0.16);
+    const lowerBlade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.64, 6), cyanBladeMat);
+    lowerBlade.scale.set(0.4, 1, 1.15);
     lowerBlade.rotation.x = Math.PI;
-    lowerBlade.position.set(0, -0.35, -0.04);
-    const coreGem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.14, 0),
-      new THREE.MeshBasicMaterial({ color: 0xd9ffff }),
-    );
-    coreGem.position.y = 1.28;
-    group.add(shaft, upperBlade, lowerBlade, coreGem);
-    return group;
+    lowerBlade.position.set(0, -0.34, -0.04);
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.035, 8, 16), goldMat);
+    coil.position.y = 1.32;
+    group.add(shaft, upperBlade, wing, lowerBlade, coil);
+    return enableShadowRecursive(group, true, false);
   }
 
   if (weaponId === 'astral_frostfire_staff') {
-    const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 1.78, 8), goldMat);
-    staffShaft.position.y = 0.62;
-    const astrolabeRing = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 20), goldMat);
-    astrolabeRing.position.y = 1.62;
+    const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 1.82, 10), goldMat);
+    staffShaft.position.y = 0.66;
+    const outerGimbal = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.042, 8, 22), goldMat);
+    outerGimbal.position.y = 1.66;
+    const innerGimbal = new THREE.Mesh(
+      new THREE.TorusGeometry(0.2, 0.028, 8, 18),
+      new THREE.MeshBasicMaterial({ color: 0xd484ff }),
+    );
+    innerGimbal.rotation.y = Math.PI / 3;
+    innerGimbal.position.y = 1.66;
     const starGem = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.18, 0),
-      new THREE.MeshBasicMaterial({ color: 0x7df5ff }),
+      new THREE.MeshBasicMaterial({ color: 0x8cf8ff }),
     );
-    starGem.position.y = 1.62;
-    const violetHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.18, 0.025, 6, 16),
-      new THREE.MeshBasicMaterial({ color: 0xd182ff }),
-    );
-    violetHalo.rotation.x = Math.PI / 3;
-    violetHalo.position.y = 1.62;
-    group.add(staffShaft, astrolabeRing, starGem, violetHalo);
-    return group;
+    starGem.position.y = 1.66;
+    group.add(staffShaft, outerGimbal, innerGimbal, starGem);
+    return enableShadowRecursive(group, true, false);
   }
 
   if (weaponId === 'sunking_halberd') {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 2.05, 8), goldMat);
-    pole.position.y = 0.72;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 2.12, 10), goldMat);
+    pole.position.y = 0.76;
     const moltenMat = new THREE.MeshStandardMaterial({
-      color: 0xffd24d,
+      color: 0xffd44d,
       emissive: 0xff6e1a,
       emissiveIntensity: 0.95,
-      metalness: 0.6,
-      roughness: 0.2,
+      metalness: 0.65,
+      roughness: 0.18,
     });
-    const spearTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.72, 6), moltenMat);
-    spearTip.position.y = 1.98;
-    const axeWing = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.64, 0.56), moltenMat);
-    axeWing.position.set(0, 1.5, 0.26);
-    const sunRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 18), moltenMat);
-    sunRing.rotation.y = Math.PI / 2;
-    sunRing.position.y = 1.5;
-    group.add(pole, spearTip, axeWing, sunRing);
-    return group;
+    const spearTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.76, 6), moltenMat);
+    spearTip.position.y = 2.06;
+    const crescentAxe = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 14, 1, false, 0, Math.PI), moltenMat);
+    crescentAxe.rotation.z = Math.PI / 2;
+    crescentAxe.position.set(0, 1.54, 0.12);
+    const backSpike = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.38, 6), goldMat);
+    backSpike.rotation.x = -Math.PI / 2;
+    backSpike.position.set(0, 1.54, -0.24);
+    group.add(pole, spearTip, crescentAxe, backSpike);
+    return enableShadowRecursive(group, true, false);
   }
 
-  // Default: Sunforged Broadsword
+  // Sunforged Broadsword with fuller groove, winged sun-guard & pommel gem
+  const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), goldMat);
+  pommel.position.y = -0.2;
   const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.34, 8), gripMat);
-  const crossguard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.52), goldMat);
+  const crossguard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.58), goldMat);
   crossguard.position.y = 0.18;
+  const sunGem = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff0a6 }));
+  sunGem.position.y = 0.19;
+
   const bladeMat = new THREE.MeshStandardMaterial({
-    color: 0xffe08c,
+    color: 0xffe494,
     emissive: 0xff8c1a,
-    emissiveIntensity: 0.68,
-    metalness: 0.7,
-    roughness: 0.2,
+    emissiveIntensity: 0.72,
+    metalness: 0.75,
+    roughness: 0.18,
   });
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.12, 0.22), bladeMat);
-  blade.position.y = 0.78;
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), bladeMat);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.16, 0.24), bladeMat);
+  blade.position.y = 0.8;
+  const fuller = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.86, 0.07), steelMat);
+  fuller.position.y = 0.74;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 4), bladeMat);
   tip.rotation.y = Math.PI / 4;
-  tip.position.y = 1.46;
-  group.add(hilt, crossguard, blade, tip);
-  return group;
+  tip.position.y = 1.52;
+  group.add(pommel, hilt, crossguard, sunGem, blade, fuller, tip);
+  return enableShadowRecursive(group, true, false);
 }
 
 export function createHeroMeshRig(scene) {
@@ -99,107 +109,141 @@ export function createHeroMeshRig(scene) {
   const bodyPivot = new THREE.Group();
   root.add(bodyPivot);
 
-  // Crisp golden hero clarity ring + dark contact shadow so Solenne pops in fast action and thumbnails
   const heroRing = new THREE.Mesh(
     new THREE.RingGeometry(0.54, 0.68, 28),
-    new THREE.MeshBasicMaterial({
-      color: 0xffd257,
-      transparent: true,
-      opacity: 0.75,
-      side: THREE.DoubleSide,
-    }),
+    new THREE.MeshBasicMaterial({ color: 0xffd257, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
   );
   heroRing.rotation.x = -Math.PI / 2;
-  heroRing.position.y = 0.025;
-  root.add(heroRing);
-  root.add(createContactShadowDisc(0.68, 0.58));
+  heroRing.position.y = 0.024;
+  heroRing.userData.noShadow = true;
+  root.add(heroRing, createContactShadowDisc(0.68, 0.45));
 
-  const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e1, roughness: 0.36, metalness: 0.18 });
-  const cobaltMat = new THREE.MeshStandardMaterial({ color: 0x2458b8, roughness: 0.48, metalness: 0.22 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf0b23a, roughness: 0.28, metalness: 0.78 });
-  const darkSteel = new THREE.MeshStandardMaterial({ color: 0x2a334d, roughness: 0.45, metalness: 0.68 });
+  const silverPlate = new THREE.MeshStandardMaterial({ color: 0xeee8d8, roughness: 0.28, metalness: 0.62 });
+  const cobaltCloth = new THREE.MeshStandardMaterial({ color: 0x1e4ea8, roughness: 0.56, metalness: 0.15 });
+  const goldTrim = new THREE.MeshStandardMaterial({ color: 0xf2b43b, roughness: 0.24, metalness: 0.84 });
+  const darkGreave = new THREE.MeshStandardMaterial({ color: 0x2c3652, roughness: 0.38, metalness: 0.74 });
 
-  // Legs
-  const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.52, 8), darkSteel);
-  leftLeg.position.set(-0.16, 0.26, 0);
-  const rightLeg = leftLeg.clone();
-  rightLeg.position.x = 0.16;
+  // Articulated Greaves & Knee Poleyns
+  function makeLeg(sideX) {
+    const leg = new THREE.Group();
+    leg.position.set(sideX, 0.54, 0);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.46, 10), darkGreave);
+    shin.position.y = -0.24;
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), goldTrim);
+    knee.position.set(0, -0.06, 0.06);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.28), darkGreave);
+    boot.position.set(0, -0.46, 0.05);
+    leg.add(shin, knee, boot);
+    return leg;
+  }
+  const leftLeg = makeLeg(-0.17);
+  const rightLeg = makeLeg(0.17);
   bodyPivot.add(leftLeg, rightLeg);
 
-  // Cobalt battle coat + ivory-gold vanguard cuirass
-  const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.56, 10), cobaltMat);
-  coat.position.y = 0.66;
-  const cuirass = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.26, 0.52, 10), ivoryMat);
-  cuirass.position.y = 0.98;
-  const chestSun = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), goldMat);
-  chestSun.position.set(0, 1.0, 0.28);
-  bodyPivot.add(coat, cuirass, chestSun);
+  // Pleated Cobalt Surcoat + Armored Tassets + Sculpted Breastplate
+  const surcoat = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.41, 0.56, 12), cobaltCloth);
+  surcoat.position.y = 0.66;
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 12), goldTrim);
+  belt.position.y = 0.86;
+  const cuirass = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.26, 0.5, 12), silverPlate);
+  cuirass.position.y = 1.06;
+  const chestEmblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), goldTrim);
+  chestEmblem.position.set(0, 1.08, 0.29);
+  bodyPivot.add(surcoat, belt, cuirass, chestEmblem);
 
-  // Flowing cobalt-gold cape
-  const cape = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.86, 0.08), cobaltMat);
-  cape.position.set(0, 0.84, -0.28);
-  cape.rotation.x = 0.22;
+  // 3-panel Flowing Heraldic Cape with Golden Border
+  const cape = new THREE.Group();
+  cape.position.set(0, 1.24, -0.22);
+  const capeMain = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.06), cobaltCloth);
+  capeMain.position.set(0, -0.42, -0.08);
+  const capeHem = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.09, 0.07), goldTrim);
+  capeHem.position.set(0, -0.86, -0.08);
+  cape.add(capeMain, capeHem);
+  cape.rotation.x = 0.24;
   bodyPivot.add(cape);
 
-  // Pauldrons
-  const leftPauldron = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), goldMat);
-  leftPauldron.position.set(-0.36, 1.18, 0);
-  const rightPauldron = leftPauldron.clone();
-  rightPauldron.position.x = 0.36;
-  bodyPivot.add(leftPauldron, rightPauldron);
+  // Layered Spaulder Pauldrons
+  for (const sx of [-0.38, 0.38]) {
+    const upper = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), goldTrim);
+    upper.scale.set(1.1, 0.85, 1.0);
+    upper.position.set(sx, 1.23, 0);
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.14, 10), silverPlate);
+    lower.position.set(sx * 1.04, 1.12, 0);
+    bodyPivot.add(upper, lower);
+  }
 
-  // Vanguard hooded helm + glowing golden eyes
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), ivoryMat);
-  head.position.y = 1.44;
-  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.36), goldMat);
-  crest.position.set(0, 1.64, -0.02);
-  const visorMat = new THREE.MeshBasicMaterial({ color: 0xffe47a });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 6, 6), visorMat);
-  eyeL.position.set(-0.08, 1.45, 0.2);
-  const eyeR = eyeL.clone();
-  eyeR.position.x = 0.08;
-  bodyPivot.add(head, crest, eyeL, eyeR);
-
-  // Left arm: Sun-Lantern Buckler + personal warm lantern light
-  const shieldArm = new THREE.Group();
-  shieldArm.position.set(-0.42, 1.04, 0.14);
-  const bucklerRim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 14), goldMat);
-  bucklerRim.rotation.z = Math.PI / 2;
-  const bucklerFace = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 14), cobaltMat);
-  bucklerFace.rotation.z = Math.PI / 2;
-  const lanternCore = new THREE.Mesh(
-    new THREE.SphereGeometry(0.1, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffe68a }),
+  // Winged Vanguard Sallet Helm + Glowing Golden T-Visor
+  const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.34, 12), silverPlate);
+  helm.position.y = 1.48;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.215, 12, 10), silverPlate);
+  dome.position.y = 1.58;
+  const crest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.42), goldTrim);
+  crest.position.set(0, 1.72, -0.03);
+  const visorGlow = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.055, 0.08),
+    new THREE.MeshBasicMaterial({ color: 0xffe885 }),
   );
-  lanternCore.position.x = -0.06;
-  shieldArm.add(bucklerRim, bucklerFace, lanternCore);
+  visorGlow.position.set(0, 1.5, 0.2);
+  visorGlow.userData.noShadow = true;
+  bodyPivot.add(helm, dome, crest, visorGlow);
+
+  // Left Arm: Ornate Wrought-Iron Caged Sun-Lantern Buckler + Personal Shadow-Casting Lantern Light!
+  const shieldArm = new THREE.Group();
+  shieldArm.position.set(-0.44, 1.04, 0.16);
+  const bucklerRim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 8, 18), goldTrim);
+  bucklerRim.rotation.y = Math.PI / 2;
+  const bucklerPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 16), cobaltCloth);
+  bucklerPlate.rotation.z = Math.PI / 2;
+  const lanternCore = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.12, 0),
+    new THREE.MeshBasicMaterial({ color: 0xfff0a0 }),
+  );
+  lanternCore.position.x = -0.08;
+  lanternCore.userData.noShadow = true;
+  const lanternHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: getRadialGlowTexture('rgba(255, 220, 120, 0.72)', 'rgba(255, 148, 42, 0.18)'),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  lanternHalo.scale.set(1.15, 1.15, 1);
+  lanternHalo.position.x = -0.12;
+  shieldArm.add(bucklerRim, bucklerPlate, lanternCore, lanternHalo);
   bodyPivot.add(shieldArm);
 
-  const lanternLight = new THREE.PointLight(0xffcb6b, 1.9, 8.5, 1.5);
-  lanternLight.position.set(0, 1.6, 0.3);
+  const lanternLight = new THREE.PointLight(0xffc45e, 5.2, 10.5, 1.55);
+  lanternLight.position.set(0, 1.65, 0.35);
+  lanternLight.castShadow = true;
+  lanternLight.shadow.mapSize.width = 512;
+  lanternLight.shadow.mapSize.height = 512;
+  lanternLight.shadow.camera.near = 0.35;
+  lanternLight.shadow.camera.far = 12;
+  lanternLight.shadow.bias = -0.0025;
   root.add(lanternLight);
 
-  // Right arm weapon pivot
+  // Right Arm Weapon Pivot
   const weaponArm = new THREE.Group();
-  weaponArm.position.set(0.42, 1.04, 0.12);
+  weaponArm.position.set(0.44, 1.06, 0.14);
+  const gauntlet = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), goldTrim);
+  weaponArm.add(gauntlet);
   const weaponHolder = new THREE.Group();
   weaponHolder.rotation.x = Math.PI * 0.32;
   weaponArm.add(weaponHolder);
   bodyPivot.add(weaponArm);
 
-  // Ground aim reticle & directional aim indicator on the dungeon floor
+  enableShadowRecursive(bodyPivot, true, true);
+
+  // Ground Aim Reticle
   const aimGroup = new THREE.Group();
   const reticleOuter = new THREE.Mesh(
     new THREE.RingGeometry(0.34, 0.44, 24),
-    new THREE.MeshBasicMaterial({
-      color: 0x66f0ff,
-      transparent: true,
-      opacity: 0.82,
-      side: THREE.DoubleSide,
-    }),
+    new THREE.MeshBasicMaterial({ color: 0x66f0ff, transparent: true, opacity: 0.84, side: THREE.DoubleSide }),
   );
   reticleOuter.rotation.x = -Math.PI / 2;
   reticleOuter.position.y = 0.03;
+  reticleOuter.userData.noShadow = true;
 
   const reticleDot = new THREE.Mesh(
     new THREE.CircleGeometry(0.11, 14),
@@ -207,6 +251,7 @@ export function createHeroMeshRig(scene) {
   );
   reticleDot.rotation.x = -Math.PI / 2;
   reticleDot.position.y = 0.034;
+  reticleDot.userData.noShadow = true;
   aimGroup.add(reticleOuter, reticleDot);
   scene.add(aimGroup);
 
@@ -226,7 +271,6 @@ export function createHeroMeshRig(scene) {
     reticleOuter,
     currentWeaponId: null,
   };
-
   syncHeroEquippedWeaponMesh(rig, { id: 'sunforged_broadsword' });
   return rig;
 }
@@ -256,17 +300,16 @@ export function animateHeroLocomotionAndSwing(heroRig, heroState, aimPoint, simT
 
   const aimDx = aimPoint.x - heroState.x;
   const aimDz = aimPoint.z - heroState.z;
-  const facingYaw = Math.atan2(aimDx, aimDz);
-  heroRig.bodyPivot.rotation.y = facingYaw;
+  heroRig.bodyPivot.rotation.y = Math.atan2(aimDx, aimDz);
 
   const speed = Math.hypot(heroState.vx, heroState.vz);
-  const stride = speed > 0.25 ? Math.sin(simTime * 15) * 0.45 : 0;
+  const stride = speed > 0.25 ? Math.sin(simTime * 15) * 0.48 : 0;
   heroRig.leftLeg.rotation.x = stride;
   heroRig.rightLeg.rotation.x = -stride;
-  heroRig.bodyPivot.position.y = speed > 0.25 ? Math.abs(Math.sin(simTime * 15)) * 0.08 : Math.sin(simTime * 3.2) * 0.03;
-  heroRig.cape.rotation.x = 0.22 + (speed > 0.25 ? 0.28 + Math.sin(simTime * 15) * 0.08 : 0.04);
+  heroRig.bodyPivot.position.y =
+    speed > 0.25 ? Math.abs(Math.sin(simTime * 15)) * 0.08 : Math.sin(simTime * 3.2) * 0.03;
+  heroRig.cape.rotation.x = 0.24 + (speed > 0.25 ? 0.28 + Math.sin(simTime * 15) * 0.09 : 0.04);
 
-  // Weapon swing animation
   if (heroState.swingTimer > 0) {
     const progress = 1 - heroState.swingTimer / Math.max(0.01, heroState.swingDuration);
     const sweep = (progress - 0.5) * 2.5 * heroState.comboDir;

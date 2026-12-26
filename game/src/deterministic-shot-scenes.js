@@ -6,7 +6,7 @@ import { spawnMonsterInstance } from './monster-bestiary.js';
 import { spawnFloorLootEntity } from './floor-loot-and-inventory.js';
 
 export function stageDeterministicScreenshot(shotName, controller) {
-  const { loadFloorAndRoom, state, scene, vfx, audio, cameraRig, hud, stepWorld } = controller;
+  const { loadFloorAndRoom, enterRoom, state, scene, vfx, audio, cameraRig, hud, stepWorld } = controller;
 
   if (shotName === 'reliquary') {
     // Shot 2: Left 36% Equipment & 12-Slot Inventory Drawer + Right 64% Torchlit Weapon Reliquary Treasure Room
@@ -230,8 +230,16 @@ export function stageDeterministicScreenshot(shotName, controller) {
     return;
   }
 
-  // Default / Cover Shot 1 (?shot=combat): Torchlit Floor I Astrolabe Vault Chamber — blazing sword cleave, monsters, 3 floor loot beams, next door & minimap
+  // Default / Cover Shot 1 (?shot=combat): Dramatic torchlight & real cast shadows across chiseled flagstones,
+  // visible Weapon Reliquary chest waiting beyond the North iron-portcullis archway, shattering oil urn fire-zone, & 3 loot beams!
   loadFloorAndRoom(1, 3);
+  if (state.room.doors.north) {
+    state.room.doors.north.targetKind = 'reliquary';
+    state.room.doors.north.targetIsExit = false;
+    state.room.doors.north.rewardLabel = 'WEAPON RELIQUARY';
+    state.room.doors.north.rewardIcon = '⚒️';
+  }
+  enterRoom(3, null);
   const { floorGraph, hero, heroRig, floorLoots, monsters } = state;
   floorGraph.rooms[0].explored = true;
   floorGraph.rooms[0].cleared = true;
@@ -242,12 +250,6 @@ export function stageDeterministicScreenshot(shotName, controller) {
   floorGraph.rooms[3].explored = true;
   floorGraph.rooms[4].discovered = true;
   floorGraph.rooms[5].discovered = true;
-
-  // Give back-wall door a high-value Weapon Reliquary / Descent reward banner
-  if (state.room.doors.north) {
-    state.room.doors.north.rewardLabel = 'WEAPON RELIQUARY';
-    state.room.doors.north.rewardIcon = '⚒️';
-  }
 
   hero.equipment.weapon = createCatalogItem('sunforged_broadsword', 1);
   hero.equipment.offhand = createCatalogItem('sun_lantern_buckler', 1);
@@ -285,10 +287,14 @@ export function stageDeterministicScreenshot(shotName, controller) {
   spawnFloorLootEntity(scene, floorLoots, createCatalogItem('ruby_sun_vial', 1), 2.85, 2.35);
   spawnFloorLootEntity(scene, floorLoots, createCatalogItem('gold_coin_cache', 1, 6), -0.45, 2.95);
 
+  // Shattered Alchemical Oil Urn blazing fire-zone burning & exposing foes on the right flank!
+  vfx.spawnIgnitedFireZone(2.35, -0.75, 1.75, 4.2);
+  vfx.spawnHitSparks(2.35, 0.75, -0.75, 0xff8c24, 14);
+
   performAimedWeaponAttack({
     hero,
     aimPoint: state.aimPoint,
-    monsters,
+    monsters: state.monsters,
     roomScene: state.roomScene,
     vfx,
     audio,
@@ -297,9 +303,10 @@ export function stageDeterministicScreenshot(shotName, controller) {
     onPropBroken: () => {},
     onMonsterKilled: () => {},
   });
-  vfx.spawnFloatingDamageText(0.95, 2.15, -0.85, '-42 CRIT!', 'dmg-crit');
+  vfx.spawnFloatingDamageText(0.85, 2.25, -0.85, '-48 CRIT!', 'dmg-crit');
+  vfx.spawnFloatingDamageText(2.75, 2.2, -1.75, '-22 BURN!', 'dmg-crit');
   for (let i = 0; i < 2; i += 1) stepWorld(1 / 60);
-  for (const m of monsters) {
+  for (const m of state.monsters) {
     m.hitFlashTimer = 0.001;
   }
   stepWorld(1 / 60);
