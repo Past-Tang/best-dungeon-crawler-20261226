@@ -217,15 +217,15 @@ export function buildRoomTileLayout(room, floorNumber, rng) {
     } else if (floorNumber === 2) {
       monsterSpawns.push(
         { kind: 'plague_slime', x: -2.7, z: -1.9 },
-        { kind: 'plague_slime', x: 1.9, z: 1.7 },
-        { kind: 'obsidian_gargoyle', x: 2.5, z: -2.1 },
-        { kind: 'cinder_marauder', x: -3.2, z: 2.0 },
-        { kind: 'ember_hound', x: 3.8, z: -0.6 },
+        { kind: 'arcane_lich', x: -0.6, z: -2.7 },
+        { kind: 'obsidian_gargoyle', x: 2.4, z: -1.9 },
+        { kind: 'cinder_marauder', x: -2.6, z: 1.7 },
+        { kind: 'ember_hound', x: 3.1, z: 0.6 },
       );
     } else {
       monsterSpawns.push(
         { kind: 'obsidian_gargoyle', x: -2.5, z: -2.0 },
-        { kind: 'obsidian_gargoyle', x: 2.6, z: -1.8 },
+        { kind: 'arcane_lich', x: 2.5, z: -2.1 },
         { kind: 'ember_hound', x: -3.2, z: 1.4 },
         { kind: 'cinder_marauder', x: 2.2, z: 1.8 },
       );

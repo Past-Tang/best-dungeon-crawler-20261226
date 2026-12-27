@@ -173,6 +173,21 @@ export function updateMonstersAndTelegraphs(context) {
           if (Math.hypot(hero.x - m.targetX, hero.z - m.targetZ) <= 2.35) {
             applyDamageToHero(hero, m.damage, vfx, audio);
           }
+        } else if (m.windupKind === 'lich_volley') {
+          const baseAng = Math.atan2(m.targetX - m.x, m.targetZ - m.z);
+          for (const spread of [-0.22, 0, 0.22]) {
+            const ang = baseAng + spread;
+            vfx.spawnEnemyProjectile({
+              x: m.x + Math.sin(ang) * 0.5,
+              z: m.z + Math.cos(ang) * 0.5,
+              vx: Math.sin(ang) * 7.2,
+              vz: Math.cos(ang) * 7.2,
+              damage: m.damage,
+              colorHex: 0xd975ff,
+              radius: 0.36,
+              ttl: 1.9,
+            });
+          }
         } else if (m.windupKind === 'slime_mortar') {
           const dx = m.targetX - m.x;
           const dz = m.targetZ - m.z;
@@ -211,7 +226,7 @@ export function updateMonstersAndTelegraphs(context) {
       const dist = Math.hypot(dx, dz) || 1;
       m.facing = Math.atan2(dx, dz);
 
-      const desiredStop = m.kind === 'plague_slime' ? 3.5 : m.attackRange * 0.82;
+      const desiredStop = m.kind === 'arcane_lich' ? 4.8 : m.kind === 'plague_slime' ? 3.5 : m.attackRange * 0.82;
       if (dist > desiredStop) {
         const flank = m.kind === 'ember_hound' ? Math.sin(simTime * 2.2 + i) * 0.45 : 0;
         const moveX = dx / dist - (dz / dist) * flank;
@@ -229,6 +244,13 @@ export function updateMonstersAndTelegraphs(context) {
           m.targetX = hero.x;
           m.targetZ = hero.z;
           vfx.spawnTelegraphCircle(m.targetX, m.targetZ, 2.35, 0.82, 0xff3b5c);
+        } else if (m.kind === 'arcane_lich') {
+          m.windupKind = 'lich_volley';
+          m.windupDuration = 0.6;
+          m.windupTimer = 0.6;
+          m.targetX = hero.x;
+          m.targetZ = hero.z;
+          vfx.spawnTelegraphCircle(m.x, m.z, 1.05, 0.6, 0xd478ff);
         } else if (m.kind === 'plague_slime') {
           m.windupKind = 'slime_mortar';
           m.windupDuration = 0.55;

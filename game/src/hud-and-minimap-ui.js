@@ -366,64 +366,80 @@ export function createDungeonHudController(handlers) {
       return y;
     };
 
-    // Next-Room Door Banners (showing reward reason to open the next door!)
+    // Minimal, non-cluttering contextual [E] prompt: ONLY show door/chest/shrine banner when hero is within direct interaction distance!
     const bossActive = monsters.some((m) => m.alive && m.isBoss);
+    let shownInteractPrompt = false;
     if (roomScene) {
-      const aliveCount = monsters.filter((m) => m.alive).length;
-      for (const df of roomScene.doorFixtures) {
-        if (df.door.direction === 'south') continue;
-        const pos = worldToScreenOverlay(cameraRig, df.worldPos.x, df.worldPos.y, df.worldPos.z, vw, vh);
-        if (!pos.visible || pos.x < minVisibleX || pos.x > vw + 20 || pos.y < 18 || pos.y > vh - 70) continue;
-        const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 112, pos.x));
-        const unlocked = df.door.unlocked || room.cleared;
-        const dist = Math.hypot(hero.x - df.interactPos.x, hero.z - df.interactPos.z);
-        const prefix = unlocked ? (dist < 2.2 ? '[E] ENTER ' : 'OPEN · ') : `SEALED (${aliveCount}) · `;
-        const y = avoidOverlapY(clampedX, Math.max(68, pos.y));
-        fragments.push(
-          `<div class="world-door-banner${unlocked ? '' : ' door-locked'}" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">${df.door.rewardIcon} ${prefix}${df.door.rewardLabel}</div>`,
-        );
-      }
-
       if (roomScene.chestFixture && !room.chestOpened) {
         const c = roomScene.chestFixture.data;
-        const pos = worldToScreenOverlay(cameraRig, c.x, 1.45, c.z, vw, vh);
-        if (pos.visible && pos.x >= minVisibleX) {
-          const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 110, pos.x));
-          const y = avoidOverlapY(clampedX, pos.y);
-          fragments.push(
-            `<div class="world-loot-tag rarity-legendary" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">🗝️ [E] OPEN RELIQUARY CHEST</div>`,
-          );
+        if (Math.hypot(hero.x - c.x, hero.z - c.z) < 2.35) {
+          const pos = worldToScreenOverlay(cameraRig, c.x, 1.45, c.z, vw, vh);
+          if (pos.visible && pos.x >= minVisibleX) {
+            const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 110, pos.x));
+            const y = avoidOverlapY(clampedX, pos.y);
+            fragments.push(
+              `<div class="world-loot-tag rarity-legendary" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">🗝️ [E] OPEN RELIQUARY CHEST</div>`,
+            );
+            shownInteractPrompt = true;
+          }
         }
       }
-      if (roomScene.shrineFixture && !room.shrineUsed) {
+      if (!shownInteractPrompt && roomScene.shrineFixture && !room.shrineUsed) {
         const s = roomScene.shrineFixture.data;
-        const pos = worldToScreenOverlay(cameraRig, s.x, 1.85, s.z, vw, vh);
-        if (pos.visible && pos.x >= minVisibleX) {
-          const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 115, pos.x));
-          const y = avoidOverlapY(clampedX, pos.y);
-          fragments.push(
-            `<div class="world-door-banner" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">✦ [E] DRINK ALCHEMICAL SHRINE (+FULL HP)</div>`,
-          );
+        if (Math.hypot(hero.x - s.x, hero.z - s.z) < 2.35) {
+          const pos = worldToScreenOverlay(cameraRig, s.x, 1.85, s.z, vw, vh);
+          if (pos.visible && pos.x >= minVisibleX) {
+            const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 115, pos.x));
+            const y = avoidOverlapY(clampedX, pos.y);
+            fragments.push(
+              `<div class="world-door-banner" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">✦ [E] DRINK ALCHEMICAL SHRINE</div>`,
+            );
+            shownInteractPrompt = true;
+          }
+        }
+      }
+      if (!shownInteractPrompt) {
+        for (const df of roomScene.doorFixtures) {
+          const unlocked = df.door.unlocked || room.cleared;
+          if (!unlocked) continue;
+          if (Math.hypot(hero.x - df.interactPos.x, hero.z - df.interactPos.z) < 2.15) {
+            const pos = worldToScreenOverlay(cameraRig, df.worldPos.x, df.worldPos.y, df.worldPos.z, vw, vh);
+            if (pos.visible && pos.x >= minVisibleX && pos.x <= vw - 20) {
+              const clampedX = Math.max(minVisibleX + 95, Math.min(vw - 112, pos.x));
+              const y = avoidOverlapY(clampedX, Math.max(68, pos.y));
+              fragments.push(
+                `<div class="world-door-banner" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">${df.door.rewardIcon} [E] ENTER ${df.door.rewardLabel}</div>`,
+              );
+              shownInteractPrompt = true;
+              break;
+            }
+          }
         }
       }
     }
 
-    // Floor Loot Pills
+    // Show AT MOST ONE sleek [E] floor-loot tooltip (on the single priority/nearest gear drop), letting 3D loot meshes & rarity beams shine!
+    let bestLoot = null;
+    let bestScore = Infinity;
     for (const loot of floorLoots) {
-      if (loot.collected) continue;
-      const pos = worldToScreenOverlay(cameraRig, loot.x, 1.15, loot.z, vw, vh);
-      if (!pos.visible || pos.x < minVisibleX || pos.x > vw - 16 || pos.y < 30 || pos.y > vh - 76) continue;
-      const clampedX = Math.max(minVisibleX + 86, Math.min(vw - 102, pos.x));
-      const near = Math.hypot(hero.x - loot.x, hero.z - loot.z) < 2.45;
-      const prefix = loot.item.slot === 'gold' ? '🪙 ' : near ? '[E] ' : `${loot.item.glyph} `;
-      const label =
-        loot.item.slot === 'gold'
-          ? loot.item.tagStat
-          : `${loot.item.shortName} · ${loot.item.tagStat}`;
-      const y = avoidOverlapY(clampedX, pos.y);
-      fragments.push(
-        `<div class="world-loot-tag ${loot.rarityCss}" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">${prefix}${label}</div>`,
-      );
+      if (loot.collected || loot.item.slot === 'gold') continue;
+      const d = Math.hypot(hero.x - loot.x, hero.z - loot.z);
+      if (d > 4.6) continue;
+      const gearBias = loot.item.rarity === 'legendary' ? -2.2 : loot.item.slot === 'consumable' ? 1.4 : -0.8;
+      if (d + gearBias < bestScore) {
+        bestScore = d + gearBias;
+        bestLoot = loot;
+      }
+    }
+    if (bestLoot) {
+      const pos = worldToScreenOverlay(cameraRig, bestLoot.x, 1.38, bestLoot.z, vw, vh);
+      if (pos.visible && pos.x >= minVisibleX && pos.x <= vw - 16 && pos.y >= 34 && pos.y <= vh - 80) {
+        const clampedX = Math.max(minVisibleX + 92, Math.min(vw - 108, pos.x));
+        const y = avoidOverlapY(clampedX, pos.y);
+        fragments.push(
+          `<div class="world-loot-tag ${bestLoot.rarityCss}" style="left:${clampedX.toFixed(1)}px;top:${y.toFixed(1)}px">[E] ${bestLoot.item.shortName} · ${bestLoot.item.tagStat}</div>`,
+        );
+      }
     }
 
     // Overhead Monster Health Bars (for non-boss monsters)

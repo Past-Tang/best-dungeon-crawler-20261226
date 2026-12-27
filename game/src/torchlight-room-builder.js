@@ -1,5 +1,7 @@
-// Builds interconnected torchlit 3D stone chambers with dynamic PCFSoftShadowMap cast shadows, see-through iron portcullis archways,
-// visible adjacent next-room vistas (Reliquary chest, Shrine crystal, Descending stairwell), ignitable braziers, and explosive oil urns.
+// Builds sprawling 45-degree diamond-isometric multi-chamber 3D dungeon architecture:
+// tall North & West gothic corner back-walls with see-through iron portcullis archways into torchlit adjacent wings,
+// low cutaway East & South stone parapets with outward corridor bridges & subterranean chasm stonework (zero black void!),
+// dynamic PCFSoftShadowMap cast shadows, ignitable braziers, and explosive alchemical oil urns.
 import * as THREE from '../vendor/three.min.js';
 import { FLOOR_THEMES } from './dungeon-floor-generator.js';
 import {
@@ -36,32 +38,32 @@ export function createContactShadowDisc(radius = 0.65, opacity = 0.48) {
 function buildOrnateChestMesh(opened = false) {
   const group = new THREE.Group();
   const oakIron = getOakAndIronMaterial('chest');
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4bc3e, metalness: 0.84, roughness: 0.22 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf6c042, metalness: 0.84, roughness: 0.2 });
 
-  const baseBox = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.68, 0.9), oakIron);
-  baseBox.position.y = 0.34;
-  const trimFrame = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.14, 0.96), goldMat);
-  trimFrame.position.y = 0.62;
+  const baseBox = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.7, 0.92), oakIron);
+  baseBox.position.y = 0.35;
+  const trimFrame = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.14, 0.98), goldMat);
+  trimFrame.position.y = 0.63;
   const lockPlate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.1), goldMat);
-  lockPlate.position.set(0, 0.56, 0.46);
+  lockPlate.position.set(0, 0.58, 0.47);
 
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, 0.68, -0.43);
-  const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.24, 0.9), oakIron);
-  lidBox.position.set(0, 0.12, 0.43);
-  const lidVault = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 1.38, 12, 1, false, 0, Math.PI), oakIron);
+  lidPivot.position.set(0, 0.7, -0.44);
+  const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.24, 0.92), oakIron);
+  lidBox.position.set(0, 0.12, 0.44);
+  const lidVault = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.42, 12, 1, false, 0, Math.PI), oakIron);
   lidVault.rotation.z = Math.PI / 2;
   lidVault.rotation.x = -Math.PI / 2;
-  lidVault.position.set(0, 0.22, 0.43);
+  lidVault.position.set(0, 0.22, 0.44);
   lidPivot.add(lidBox, lidVault);
   if (opened) lidPivot.rotation.x = -1.12;
 
   const goldPile = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.18, 0.72),
-    new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide }),
+    new THREE.PlaneGeometry(1.2, 0.74),
+    new THREE.MeshBasicMaterial({ color: 0xffe470, side: THREE.DoubleSide }),
   );
   goldPile.rotation.x = -Math.PI / 2;
-  goldPile.position.y = 0.69;
+  goldPile.position.y = 0.71;
   goldPile.userData.noShadow = true;
 
   group.add(baseBox, trimFrame, lockPlate, goldPile, lidPivot);
@@ -69,142 +71,190 @@ function buildOrnateChestMesh(opened = false) {
   return { group, lidPivot };
 }
 
-function buildAdjacentPreviewVista(door, floorMat, wallMat, trimMat) {
+function buildAdjacentWingVista(door, floorMat, wallMat, colMat, trimMat) {
   const vista = new THREE.Group();
 
-  // 3.0m vaulted stone corridor leading into a 6.4x4.6 adjacent chamber visible right through the iron portcullis!
-  const corrFloor = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.4, 3.0), floorMat);
-  corrFloor.position.set(0, -0.2, -1.55);
+  // Wide 3.4m stone bridge/corridor opening into a sprawling 7.6 x 5.8 torchlit neighbouring dungeon wing!
+  const corrFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.46, 3.4), floorMat);
+  corrFloor.position.set(0, -0.23, -1.7);
   corrFloor.receiveShadow = true;
+  vista.add(corrFloor);
 
-  const corrWallL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.7, 3.0), wallMat);
-  corrWallL.position.set(-1.55, 1.35, -1.55);
-  const corrWallR = corrWallL.clone();
-  corrWallR.position.x = 1.55;
-  vista.add(corrFloor, corrWallL, corrWallR);
+  const wingFloor = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.46, 5.8), floorMat);
+  wingFloor.position.set(0, -0.23, -6.1);
+  wingFloor.receiveShadow = true;
 
-  const roomFloor = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.4, 4.4), floorMat);
-  roomFloor.position.set(0, -0.2, -5.1);
-  roomFloor.receiveShadow = true;
-  const farWall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.8, 0.45), wallMat);
-  farWall.position.set(0, 1.4, -7.3);
-  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.8, 4.4), wallMat);
-  sideL.position.set(-3.1, 1.4, -5.1);
-  const sideR = sideL.clone();
-  sideR.position.x = 3.1;
-  vista.add(roomFloor, farWall, sideL, sideR);
+  const farWall = new THREE.Mesh(new THREE.BoxGeometry(8.2, 2.8, 0.55), wallMat);
+  farWall.position.set(0, 1.4, -9.0);
+  const leftWingWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.7, 5.8), wallMat);
+  leftWingWall.position.set(-3.9, 1.35, -6.1);
+  const rightParapet = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 5.8), wallMat);
+  rightParapet.position.set(3.9, 0.21, -6.1);
+  vista.add(wingFloor, farWall, leftWingWall, rightParapet);
+
+  for (const px of [-2.4, 2.4]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 2.3, 10), colMat);
+    col.position.set(px, 1.15, -4.2);
+    vista.add(col);
+  }
 
   if (door.isDescentPortal || door.targetIsExit) {
-    // Real 3D Descending Stone Stairwell framed directly behind the iron portcullis at 49-deg isometric view!
     const stepTrim = new THREE.MeshStandardMaterial({ color: 0xf0b246, roughness: 0.36, metalness: 0.65 });
-    for (let step = 0; step < 7; step += 1) {
-      const sz = -0.85 - step * 0.46;
-      const sy = -0.06 - step * 0.22;
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.24, 0.48), floorMat);
+    for (let step = 0; step < 8; step += 1) {
+      const sz = -1.05 - step * 0.52;
+      const sy = -0.06 - step * 0.24;
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.26, 0.54), floorMat);
       slab.position.set(0, sy, sz);
-      const nosing = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.05, 0.07), stepTrim);
-      nosing.position.set(0, sy + 0.12, sz + 0.21);
+      const nosing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.08), stepTrim);
+      nosing.position.set(0, sy + 0.13, sz + 0.23);
       vista.add(slab, nosing);
     }
-    const stairGlow = new THREE.PointLight(0x38efff, 6.8, 10.5, 1.4);
-    stairGlow.position.set(0, 1.15, -2.05);
+    const stairGlow = new THREE.PointLight(0x38efff, 7.2, 12.0, 1.4);
+    stairGlow.position.set(0, 1.25, -2.5);
     vista.add(stairGlow);
   } else if (door.targetKind === 'reliquary') {
-    // Gleaming Gilded Treasure Chest on a crimson-gold dais positioned at z=-1.68 so the entire chest shines right through the portcullis bars!
     const dais = new THREE.Mesh(
-      new THREE.BoxGeometry(2.25, 0.18, 1.55),
+      new THREE.BoxGeometry(2.5, 0.2, 1.8),
       new THREE.MeshStandardMaterial({ color: 0x8c1d34, roughness: 0.65 }),
     );
-    dais.position.set(0, 0.09, -1.68);
+    dais.position.set(0, 0.1, -2.35);
     const previewChest = buildOrnateChestMesh(false);
-    previewChest.group.position.set(0, 0.18, -1.68);
-    previewChest.group.scale.setScalar(1.08);
-    const relicGem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.24, 0),
-      new THREE.MeshBasicMaterial({ color: 0x52f2ff }),
-    );
-    relicGem.position.set(0, 1.38, -1.62);
-    relicGem.userData.noShadow = true;
-    const chestLight = new THREE.PointLight(0xffca45, 7.8, 11.0, 1.4);
-    chestLight.position.set(0, 1.75, -1.35);
-    vista.add(dais, previewChest.group, relicGem, chestLight);
+    previewChest.group.position.set(0, 0.2, -2.35);
+    previewChest.group.scale.setScalar(1.12);
+    const chestLight = new THREE.PointLight(0xffca45, 8.2, 13.0, 1.4);
+    chestLight.position.set(0, 1.95, -2.0);
+    vista.add(dais, previewChest.group, chestLight);
   } else if (door.targetKind === 'shrine') {
-    // Glowing Emerald Alchemical Healing Font framed directly through the portcullis bars!
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.66, 0.72, 12), trimMat);
-    basin.position.set(0, 0.36, -1.72);
-    const gem = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.38, 0),
-      new THREE.MeshBasicMaterial({ color: 0x42ffa8 }),
-    );
-    gem.position.set(0, 1.34, -1.72);
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.72, 0.76, 12), trimMat);
+    basin.position.set(0, 0.38, -2.4);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0x42ffa8 }));
+    gem.position.set(0, 1.45, -2.4);
     gem.userData.noShadow = true;
-    const shrineLight = new THREE.PointLight(0x2ef59b, 6.8, 10.5, 1.45);
-    shrineLight.position.set(0, 1.75, -1.45);
+    const shrineLight = new THREE.PointLight(0x2ef59b, 7.2, 12.0, 1.45);
+    shrineLight.position.set(0, 1.85, -2.1);
     vista.add(basin, gem, shrineLight);
   } else {
-    const vistaLight = new THREE.PointLight(0xff9a36, 5.6, 10.0, 1.5);
-    vistaLight.position.set(0, 1.85, -2.0);
+    const vistaLight = new THREE.PointLight(0xff9a36, 6.4, 13.0, 1.45);
+    vistaLight.position.set(0, 2.0, -3.6);
     vista.add(vistaLight);
   }
 
   return vista;
 }
 
+function buildCutawayBridgeExit(door, room, floorMat, wallMat, trimMat) {
+  // Near-camera East (+X) and South (+Z) exits render as low cutaway gate pillars + outward stone bridges (never tall occluding arches!)
+  const group = new THREE.Group();
+  const hw = room.halfW;
+  const hd = room.halfD;
+
+  if (door.direction === 'east') {
+    // Rotate +PI/2 so local -Z points outward along +X!
+    group.position.set(hw, 0, -0.3);
+    group.rotation.y = Math.PI / 2;
+  } else {
+    // Rotate PI so local -Z points outward along +Z!
+    group.position.set(0, 0, hd);
+    group.rotation.y = Math.PI;
+  }
+
+  const portalColor =
+    door.targetKind === 'reliquary'
+      ? 0x33e6ff
+      : door.targetKind === 'shrine'
+        ? 0x2df598
+        : door.targetKind === 'boss' || door.isDescentPortal
+          ? 0xffc233
+          : 0x55e6a5;
+
+  // Low sculpted gate obelisks (height 0.96m) + outward torchlit stone causeway bridge spanning the chasm!
+  for (const sx of [-1.52, 1.52]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.94, 0.62), wallMat);
+    post.position.set(sx, 0.47, 0);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.16, 0.72), trimMat);
+    cap.position.set(sx, 1.0, 0);
+    group.add(post, cap);
+  }
+
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.46, 6.8), floorMat);
+  bridge.position.set(0, -0.23, -3.4);
+  bridge.receiveShadow = true;
+  const curbL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 6.8), wallMat);
+  curbL.position.set(-1.52, 0.16, -3.4);
+  const curbR = curbL.clone();
+  curbR.position.x = 1.52;
+  const bridgeLight = new THREE.PointLight(0xff9e3b, 3.8, 9.5, 1.5);
+  bridgeLight.position.set(0, 1.4, -2.6);
+  group.add(bridge, curbL, curbR, bridgeLight);
+
+  const portalMat = new THREE.MeshBasicMaterial({
+    color: door.unlocked ? portalColor : 0xff7838,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+  });
+  const thresholdStrip = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 0.18), portalMat);
+  thresholdStrip.rotation.x = -Math.PI / 2;
+  thresholdStrip.position.set(0, 0.026, 0.16);
+  thresholdStrip.userData.noShadow = true;
+  group.add(thresholdStrip);
+
+  const interactPos =
+    door.direction === 'east' ? { x: hw - 1.25, z: -0.3 } : { x: 0, z: hd - 1.15 };
+  const worldPos =
+    door.direction === 'east'
+      ? new THREE.Vector3(hw - 0.4, 1.15, -0.3)
+      : new THREE.Vector3(0, 1.05, hd - 0.4);
+
+  return {
+    group,
+    door,
+    portalMat,
+    portalColor,
+    portcullisGroup: null,
+    emblemMesh: null,
+    doorLight: null,
+    worldPos,
+    interactPos,
+  };
+}
+
 function buildDoorArchwayMesh(door, room, floorMat, wallMat, colMat, trimMat) {
+  if (door.direction === 'east' || door.direction === 'south') {
+    return buildCutawayBridgeExit(door, room, floorMat, wallMat, trimMat);
+  }
+
   const group = new THREE.Group();
   const hw = room.halfW;
   const hd = room.halfD;
 
   if (door.direction === 'north') {
     group.position.set(0, 0, -hd);
-  } else if (door.direction === 'west') {
+  } else {
     group.position.set(-hw, 0, -0.3);
     group.rotation.y = Math.PI / 2;
-  } else if (door.direction === 'east') {
-    group.position.set(hw, 0, -0.3);
-    group.rotation.y = -Math.PI / 2;
-  } else {
-    // South cutaway threshold return portal seal
-    group.position.set(0, 0, hd - 0.35);
-    const padMat = new THREE.MeshBasicMaterial({ color: 0x45d9ff, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
-    const pad = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.95, 24), padMat);
-    pad.rotation.x = -Math.PI / 2;
-    pad.position.y = 0.03;
-    pad.userData.noShadow = true;
-    group.add(pad);
-    return {
-      group,
-      door,
-      portalMat: padMat,
-      portcullisGroup: null,
-      emblemMesh: pad,
-      doorLight: null,
-      worldPos: new THREE.Vector3(0, 0.9, hd - 0.35),
-      interactPos: { x: 0, z: hd - 0.95 },
-    };
   }
 
-  // Sculpted Gothic Vaulted Archway Columns & Stepped Voussoir Arch
   const ironMat = new THREE.MeshStandardMaterial({ color: 0x2c344a, metalness: 0.82, roughness: 0.34 });
   for (const side of [-1, 1]) {
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.36, 0.88), wallMat);
-    plinth.position.set(side * 1.48, 0.18, 0);
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 2.45, 12), colMat);
-    col.position.set(side * 1.48, 1.55, 0);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.28, 0.92), trimMat);
-    cap.position.set(side * 1.48, 2.86, 0);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.38, 0.9), wallMat);
+    plinth.position.set(side * 1.52, 0.19, 0);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 2.48, 12), colMat);
+    col.position.set(side * 1.52, 1.58, 0);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.28, 0.94), trimMat);
+    cap.position.set(side * 1.52, 2.9, 0);
     group.add(plinth, col, cap);
   }
 
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.52, 0.88), wallMat);
-  lintel.position.set(0, 3.24, 0);
-  const keystone = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.68, 0.98), trimMat);
-  keystone.position.set(0, 3.28, 0);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.92, 0.52, 0.9), wallMat);
+  lintel.position.set(0, 3.26, 0);
+  const keystone = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.7, 1.0), trimMat);
+  keystone.position.set(0, 3.3, 0);
   group.add(lintel, keystone);
 
-  // See-Through Wrought-Iron Bar Portcullis Gate (raises smoothly when unlocked!)
+  // See-Through Wrought-Iron Portcullis Gate
   const portcullisGroup = new THREE.Group();
-  for (let bx = -1.08; bx <= 1.09; bx += 0.36) {
+  for (let bx = -1.1; bx <= 1.11; bx += 0.37) {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 2.68, 7), ironMat);
     bar.position.set(bx, 1.42, 0.04);
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 6), ironMat);
@@ -213,7 +263,7 @@ function buildDoorArchwayMesh(door, room, floorMat, wallMat, colMat, trimMat) {
     portcullisGroup.add(bar, tip);
   }
   for (const hy of [0.68, 1.48, 2.28]) {
-    const cross = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.1, 0.12), ironMat);
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.1, 0.12), ironMat);
     cross.position.set(0, hy, 0.04);
     portcullisGroup.add(cross);
   }
@@ -241,19 +291,17 @@ function buildDoorArchwayMesh(door, room, floorMat, wallMat, colMat, trimMat) {
   enableShadowRecursive(portcullisGroup, true, false);
   group.add(portcullisGroup);
 
-  // Threshold rune glow strip on flagstones in front of archway
-  const thresholdGlow = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.92, 24, 1, 0, Math.PI), portalMat);
+  const thresholdGlow = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.94, 24, 1, 0, Math.PI), portalMat);
   thresholdGlow.rotation.x = -Math.PI / 2;
   thresholdGlow.position.set(0, 0.024, 0.25);
   thresholdGlow.userData.noShadow = true;
   group.add(thresholdGlow);
 
-  // Floating 3D reward emblem above keystone
   const emblemMat = new THREE.MeshStandardMaterial({
     color: portalColor,
     emissive: portalColor,
-    emissiveIntensity: 0.8,
-    roughness: 0.22,
+    emissiveIntensity: 0.85,
+    roughness: 0.2,
     metalness: 0.5,
   });
   const emblemMesh = new THREE.Mesh(
@@ -264,29 +312,19 @@ function buildDoorArchwayMesh(door, room, floorMat, wallMat, colMat, trimMat) {
         : new THREE.DodecahedronGeometry(0.32, 0),
     emblemMat,
   );
-  emblemMesh.position.set(0, 3.85, 0.18);
+  emblemMesh.position.set(0, 3.86, 0.18);
   emblemMesh.userData.noShadow = true;
   group.add(emblemMesh);
 
-  // Build real 3D adjacent corridor & preview room behind this archway!
-  const vista = buildAdjacentPreviewVista(door, floorMat, wallMat, trimMat);
-  group.add(vista);
+  group.add(buildAdjacentWingVista(door, floorMat, wallMat, colMat, trimMat));
 
-  const doorLight = new THREE.PointLight(door.unlocked ? portalColor : 0xff7838, 2.2, 6.2, 1.6);
+  const doorLight = new THREE.PointLight(door.unlocked ? portalColor : 0xff7838, 2.5, 6.8, 1.6);
   doorLight.position.set(0, 1.95, 0.75);
   group.add(doorLight);
 
-  const worldPos = new THREE.Vector3(
-    group.position.x,
-    2.45,
-    group.position.z + (door.direction === 'north' ? 0.35 : 0),
-  );
+  const worldPos = new THREE.Vector3(group.position.x, 2.35, group.position.z);
   const interactPos =
-    door.direction === 'north'
-      ? { x: 0, z: -hd + 1.35 }
-      : door.direction === 'west'
-        ? { x: -hw + 1.35, z: -0.3 }
-        : { x: hw - 1.35, z: -0.3 };
+    door.direction === 'north' ? { x: 0, z: -hd + 1.35 } : { x: -hw + 1.35, z: -0.3 };
 
   return {
     group,
@@ -311,7 +349,6 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
   const standH = isTall ? 1.82 : 1.04;
   const isLit = brazierSpec.lit !== false;
 
-  // Stepped stone plinth + sculpted iron tripod / fluted bronze pillar
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(isTall ? 0.96 : 0.66, 0.2, isTall ? 0.96 : 0.66), colMat);
   plinth.position.y = 0.1;
   const shaft = new THREE.Mesh(
@@ -323,7 +360,6 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
   collar.rotation.x = Math.PI / 2;
   collar.position.y = standH - 0.04;
 
-  // Iron fire-basket with vertical cage ribs
   const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.22, 0.3, 12), ironMat);
   bowl.position.y = standH + 0.12;
   group.add(plinth, shaft, collar, bowl);
@@ -341,7 +377,6 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
   coalBed.userData.noShadow = true;
   group.add(coalBed);
 
-  // Multi-tongue sculpted flame + additive flame halo sprite + rising ember sparks
   const flameGroup = new THREE.Group();
   flameGroup.position.y = standH + 0.26;
   flameGroup.visible = isLit;
@@ -353,34 +388,22 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
   outerFlame.position.y = 0.38;
   outerFlame.userData.noShadow = true;
 
-  const midFlame = new THREE.Mesh(
-    new THREE.ConeGeometry(0.2, 0.64, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffc83b }),
-  );
+  const midFlame = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.64, 8), new THREE.MeshBasicMaterial({ color: 0xffc83b }));
   midFlame.position.set(0.05, 0.32, -0.03);
   midFlame.userData.noShadow = true;
 
-  const innerFlame = new THREE.Mesh(
-    new THREE.ConeGeometry(0.12, 0.44, 8),
-    new THREE.MeshBasicMaterial({ color: 0xfff8c9 }),
-  );
+  const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.44, 8), new THREE.MeshBasicMaterial({ color: 0xfff8c9 }));
   innerFlame.position.y = 0.25;
   innerFlame.userData.noShadow = true;
 
   const haloTex = getRadialGlowTexture('rgba(255, 200, 92, 0.82)', 'rgba(255, 118, 24, 0.26)');
   const haloSprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: haloTex,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
+    new THREE.SpriteMaterial({ map: haloTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   haloSprite.scale.set(isTall ? 2.6 : 2.1, isTall ? 2.6 : 2.1, 1);
   haloSprite.position.y = 0.44;
   flameGroup.add(outerFlame, midFlame, innerFlame, haloSprite);
 
-  // Rising glowing orange-gold ember motes
   const emberMotes = [];
   const emberMat = new THREE.MeshBasicMaterial({ color: 0xffd266 });
   for (let e = 0; e < 4; e += 1) {
@@ -391,28 +414,22 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
   }
   group.add(flameGroup);
 
-  const baseIntensity = isTall ? 9.5 : castsShadow ? 8.8 : 5.4;
-  const light = new THREE.PointLight(
-    theme.brazierHex,
-    isLit ? baseIntensity : 0,
-    isTall ? 16.5 : 13.5,
-    1.55,
-  );
+  const baseIntensity = isTall ? 9.5 : castsShadow ? 9.0 : 5.6;
+  const light = new THREE.PointLight(theme.brazierHex, isLit ? baseIntensity : 0, isTall ? 17.0 : 14.0, 1.55);
   light.position.set(0, standH + 0.92, 0);
   if (castsShadow) {
     light.castShadow = true;
     light.shadow.mapSize.width = 512;
     light.shadow.mapSize.height = 512;
     light.shadow.camera.near = 0.4;
-    light.shadow.camera.far = 18;
+    light.shadow.camera.far = 19;
     light.shadow.bias = -0.0025;
   }
   group.add(light);
 
-  // Warm additive golden torchlight pool fading smoothly across the chiseled flagstones
   const poolTex = getRadialGlowTexture('rgba(255, 182, 64, 0.46)', 'rgba(255, 114, 24, 0.14)');
   const floorPool = new THREE.Mesh(
-    new THREE.PlaneGeometry(isTall ? 8.6 : 6.8, isTall ? 8.6 : 6.8),
+    new THREE.PlaneGeometry(isTall ? 8.8 : 7.0, isTall ? 8.8 : 7.0),
     new THREE.MeshBasicMaterial({
       map: poolTex,
       transparent: true,
@@ -447,8 +464,7 @@ function buildBrazierFixture(brazierSpec, theme, colMat, castsShadow = false) {
 function addSegmentedWallWithArchGap(root, wallMat, trimMat, capMat, length, height, thickness, hasDoor, gapCenter = 0) {
   const holder = new THREE.Group();
   const halfLen = length * 0.5;
-  const gapHalf = 1.68;
-
+  const gapHalf = 1.72;
   const segments = hasDoor
     ? [
         [-halfLen, gapCenter - gapHalf],
@@ -464,32 +480,93 @@ function addSegmentedWallWithArchGap(root, wallMat, trimMat, capMat, length, hei
     wall.position.set(mid, height * 0.5, 0);
     wall.castShadow = true;
     wall.receiveShadow = true;
-
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(segW + 0.06, 0.16, thickness + 0.12), trimMat);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(segW + 0.06, 0.16, thickness + 0.14), trimMat);
     cornice.position.set(mid, height + 0.06, 0);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(segW, 0.1, thickness + 0.24), capMat);
-    cap.position.set(mid, height + 0.14, -0.06);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(segW, 0.12, thickness + 0.36), capMat);
+    cap.position.set(mid, height + 0.14, -0.08);
     holder.add(wall, cornice, cap);
   }
   root.add(holder);
   return holder;
 }
 
+function buildSurroundingDungeonContext(root, room, floorNumber, floorMat, wallMat, colMat, trimMat) {
+  const hw = room.halfW;
+  const hd = room.halfD;
+
+  // Dramatic North-West Gothic Corner Turret where the two tall back walls meet at the 45-deg diamond apex!
+  const cornerGroup = new THREE.Group();
+  cornerGroup.position.set(-hw - 0.36, 0, -hd - 0.36);
+  const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.08, 3.45, 12), colMat);
+  turret.position.y = 1.72;
+  const turretCrown = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.02, 0.34, 12), trimMat);
+  turretCrown.position.y = 3.5;
+  cornerGroup.add(turret, turretCrown);
+  enableShadowRecursive(cornerGroup, true, true);
+  root.add(cornerGroup);
+
+  // Subterranean lower-tier fortress foundations, chasm bridges, and adjacent stone terraces filling all 4 diagonal corners (ZERO void!)
+  const deepFoundation = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.0, 2.6, hd * 2 + 1.0), wallMat);
+  deepFoundation.position.y = -1.55;
+  root.add(deepFoundation);
+
+  // If no West door exists, add an open West Vaulted Colonnade Alcove so the upper-left diagonal wing still has rich multi-room depth!
+  if (!room.doors.west) {
+    const westTerrace = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.45, hd * 1.4), floorMat);
+    westTerrace.position.set(-hw - 3.3, -0.22, -0.4);
+    westTerrace.receiveShadow = true;
+    const westBack = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.5, 0.5), wallMat);
+    westBack.position.set(-hw - 3.3, 1.25, -hd * 0.7 - 0.4);
+    const westGlow = new THREE.PointLight(floorNumber === 2 ? 0x22f290 : 0xff9a38, 4.4, 10.5, 1.5);
+    westGlow.position.set(-hw - 2.6, 1.9, -0.5);
+    root.add(westTerrace, westBack, westGlow);
+  }
+
+  // If no North door exists (e.g. Boss Sanctum), add a grand North Apse Altar Gallery behind a colonnade!
+  if (!room.doors.north) {
+    const northApse = new THREE.Mesh(new THREE.BoxGeometry(hw * 1.3, 0.45, 5.4), floorMat);
+    northApse.position.set(0, -0.22, -hd - 3.1);
+    northApse.receiveShadow = true;
+    const apseGlow = new THREE.PointLight(0xffb43b, 5.2, 11.5, 1.5);
+    apseGlow.position.set(0, 2.1, -hd - 2.4);
+    root.add(northApse, apseGlow);
+  }
+
+  // Lower-tier outer causeways & buttress piers beyond the South & East cutaway parapets
+  for (const [bx, bz, bw, bd] of [
+    [hw + 4.2, 2.2, 6.4, 4.4],
+    [2.4, hd + 4.0, 5.2, 5.8],
+    [hw + 4.0, -4.2, 6.0, 4.6],
+    [-4.6, hd + 4.0, 5.6, 5.4],
+  ]) {
+    const terrace = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.5, bd), floorMat);
+    terrace.position.set(bx, -0.95, bz);
+    terrace.receiveShadow = true;
+    const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 2.2, 10), colMat);
+    pier.position.set(bx - bw * 0.3, -0.4, bz - bd * 0.3);
+    root.add(terrace, pier);
+  }
+
+  const outerRimLight = new THREE.PointLight(floorNumber === 2 ? 0x1ee888 : 0x5c7dff, 3.6, 18.0, 1.5);
+  outerRimLight.position.set(hw + 3.5, 1.4, hd + 3.2);
+  root.add(outerRimLight);
+}
+
 export function buildTorchlitRoomScene(scene, room, floorNumber) {
   const theme = FLOOR_THEMES[floorNumber] || FLOOR_THEMES[1];
   const root = new THREE.Group();
   scene.background = new THREE.Color(theme.fogHex);
-  scene.fog = new THREE.FogExp2(theme.fogHex, 0.017);
+  scene.fog = new THREE.FogExp2(theme.fogHex, 0.013);
 
   const hw = room.halfW;
   const hd = room.halfD;
 
-  // Deep atmospheric violet-indigo ambient fill + subtle cool moonlit rim so real torchlight & cast shadows dominate!
-  const hemiLight = new THREE.HemisphereLight(0x5a72b8, 0x161b30, 0.34);
+  // Balanced moody indigo-violet ambient + crisp cool rim light so 45-deg torchlight, cast shadows & monster silhouettes pop!
+  const hemiLight = new THREE.HemisphereLight(0x6982cc, 0x1a2038, 0.42);
   root.add(hemiLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7ca6ff, 0.24);
-  rimLight.position.set(-7.5, 11.0, -5.5);
+  const rimLight = new THREE.DirectionalLight(0x8cb4ff, 0.34);
+  rimLight.position.set(-8.5, 12.0, -8.5);
   root.add(rimLight);
 
   const floorMat = getChiseledStoneMaterialSet(theme, room.kind === 'boss');
@@ -498,91 +575,75 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
   const trimMat = new THREE.MeshStandardMaterial({ color: theme.trimColor, roughness: 0.34, metalness: 0.72 });
   const capMat = new THREE.MeshStandardMaterial({ color: 0x161d33, roughness: 0.85 });
 
-  // Main chiseled flagstone floor (receives real PCFSoftShadowMap cast shadows!)
+  // Main chiseled flagstone floor
   const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 0.4, 0.5, hd * 2 + 0.4), floorMat);
   floorMesh.position.y = -0.25;
   floorMesh.receiveShadow = true;
   root.add(floorMesh);
 
   // Ornate inlaid Astrolabe Floor Mosaic
-  const mosaicSize = room.kind === 'boss' ? 8.2 : 4.6;
+  const mosaicSize = room.kind === 'boss' ? 8.6 : 4.8;
   const mosaic = new THREE.Mesh(
     new THREE.PlaneGeometry(mosaicSize, mosaicSize),
     new THREE.MeshBasicMaterial({
       map: getAstrolabeMosaicTexture(theme, room.kind === 'boss'),
       transparent: true,
-      opacity: room.kind === 'boss' ? 0.88 : 0.64,
+      opacity: room.kind === 'boss' ? 0.9 : 0.66,
       depthWrite: false,
     }),
   );
   mosaic.rotation.x = -Math.PI / 2;
-  mosaic.position.set(0, 0.011, room.kind === 'boss' ? -0.35 : -0.2);
+  mosaic.position.set(0, 0.011, room.kind === 'boss' ? -0.2 : -0.15);
   mosaic.userData.noShadow = true;
   root.add(mosaic);
 
-  // Crimson-and-gold Sanctuary Runner Carpet leading toward the North Archway on Floor I & Reliquaries
   if (floorNumber === 1 || room.kind === 'reliquary') {
     const carpet = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.35, hd * 1.45),
-      new THREE.MeshStandardMaterial({
-        map: getSanctuaryCarpetTexture(),
-        roughness: 0.86,
-        metalness: 0.08,
-      }),
+      new THREE.PlaneGeometry(2.35, hd * 1.5),
+      new THREE.MeshStandardMaterial({ map: getSanctuaryCarpetTexture(), roughness: 0.86, metalness: 0.08 }),
     );
     carpet.rotation.x = -Math.PI / 2;
-    carpet.position.set(0, 0.012, -hd * 0.2);
+    carpet.position.set(0, 0.012, -hd * 0.18);
     carpet.receiveShadow = true;
     root.add(carpet);
   }
 
-  // Segmented Gothic Perimeter Walls opening cleanly around North / West / East Portcullis Archways!
+  // Tall North (-Z) and West (-X) Gothic Back Walls (meeting at top of 45-deg diamond view!)
   const northWall = addSegmentedWallWithArchGap(
-    root, wallMat, trimMat, capMat, hw * 2 + 1.1, 2.85, 0.72, Boolean(room.doors.north), 0,
+    root, wallMat, trimMat, capMat, hw * 2 + 0.8, 2.85, 0.72, Boolean(room.doors.north), 0,
   );
   northWall.position.set(0, 0, -hd - 0.32);
 
   const westWall = addSegmentedWallWithArchGap(
-    root, wallMat, trimMat, capMat, hd * 2 + 0.8, 2.55, 0.72, Boolean(room.doors.west), 0.3,
+    root, wallMat, trimMat, capMat, hd * 2 + 0.8, 2.85, 0.72, Boolean(room.doors.west), 0.3,
   );
   westWall.rotation.y = Math.PI / 2;
   westWall.position.set(-hw - 0.32, 0, 0);
 
-  const eastWall = addSegmentedWallWithArchGap(
-    root, wallMat, trimMat, capMat, hd * 2 + 0.8, 1.35, 0.68, Boolean(room.doors.east), -0.3,
+  // Low Cutaway East (+X) and South (+Z) Near Parapets (0.34m high — NEVER block the 45-deg camera!)
+  const eastParapet = addSegmentedWallWithArchGap(
+    root, wallMat, trimMat, capMat, hd * 2 + 0.8, 0.34, 0.56, Boolean(room.doors.east), -0.3,
   );
-  eastWall.rotation.y = -Math.PI / 2;
-  eastWall.position.set(hw + 0.32, 0, 0);
+  eastParapet.rotation.y = -Math.PI / 2;
+  eastParapet.position.set(hw + 0.24, 0, 0);
 
-  const frontCurb = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 1.2, 0.44, 0.64), wallMat);
-  frontCurb.position.set(0, 0.22, hd + 0.26);
-  frontCurb.receiveShadow = true;
-  root.add(frontCurb);
+  const southParapet = addSegmentedWallWithArchGap(
+    root, wallMat, trimMat, capMat, hw * 2 + 0.8, 0.34, 0.56, Boolean(room.doors.south), 0,
+  );
+  southParapet.position.set(0, 0, hd + 0.24);
 
-  // Floor III Octagonal Boss Sanctum corner buttress walls
-  if (room.kind === 'boss') {
-    for (const [cx, cz, rot] of [
-      [-hw + 1.4, -hd + 1.4, Math.PI / 4],
-      [hw - 1.4, -hd + 1.4, -Math.PI / 4],
-    ]) {
-      const buttress = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.9, 0.75), wallMat);
-      buttress.position.set(cx, 1.45, cz);
-      buttress.rotation.y = rot;
-      buttress.castShadow = true;
-      buttress.receiveShadow = true;
-      root.add(buttress);
-    }
-  }
+  // Surrounding multi-chamber terraces, lower-tier chasm piers, and NW gothic corner turret!
+  buildSurroundingDungeonContext(root, room, floorNumber, floorMat, wallMat, colMat, trimMat);
 
-  // Fluted Gothic Stone Columns with stepped plinths & carved capitals (cast real dynamic torch shadows!)
+  // Interior Fluted Gothic Columns (kept on North/West back-half so they cast dramatic diagonal shadows without blocking front combat)
   for (const p of room.layout.pillars) {
     const pGroup = new THREE.Group();
     pGroup.position.set(p.x, 0, p.z);
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 1.18), wallMat);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.28, 1.16), wallMat);
     plinth.position.y = 0.14;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 2.15, 14), colMat);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.46, 2.15, 14), colMat);
     shaft.position.y = 1.34;
-    const capital = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.28, 1.22), trimMat);
+    const capital = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.28, 1.2), trimMat);
     capital.position.y = 2.52;
     pGroup.add(plinth, shaft, capital);
     enableShadowRecursive(pGroup, true, true);
@@ -590,19 +651,22 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     root.add(pGroup);
   }
 
-  // Reliquary Bookshelves & Weapon Racks along back wall
   if (room.kind === 'reliquary') {
     const rackOak = getOakAndIronMaterial('barrel');
-    for (const rx of [-4.6, -2.4]) {
-      const bookcase = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.25, 0.56), rackOak);
-      bookcase.position.set(rx, 1.12, -hd + 0.36);
+    for (const [rx, rz, rot] of [
+      [-3.8, -hd + 0.42, 0],
+      [-hw + 0.42, -3.1, Math.PI / 2],
+    ]) {
+      const bookcase = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.25, 0.56), rackOak);
+      bookcase.position.set(rx, 1.12, rz);
+      bookcase.rotation.y = rot;
       bookcase.castShadow = true;
       bookcase.receiveShadow = true;
       root.add(bookcase);
     }
   }
 
-  // Floor II Sunken Jade Sewer-Catacombs: swirling emerald canals + arched stone bridges + spike grates
+  // Floor II Jade Chasm Bridge & Swirling Emerald Alchemical Canals
   const acidMeshes = [];
   const acidTex = getAlchemicalAcidTexture();
   for (const pool of room.layout.acidPools) {
@@ -611,10 +675,10 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     curb.receiveShadow = true;
     const surfaceMat = new THREE.MeshStandardMaterial({
       map: acidTex,
-      emissive: 0x16c96e,
+      emissive: 0x16d976,
       emissiveMap: acidTex,
-      emissiveIntensity: 0.85,
-      roughness: 0.14,
+      emissiveIntensity: 0.92,
+      roughness: 0.12,
       metalness: 0.1,
     });
     const surface = new THREE.Mesh(new THREE.PlaneGeometry(pool.w, pool.d), surfaceMat);
@@ -622,14 +686,14 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     surface.position.set(pool.x, 0.19, pool.z);
     surface.userData.noShadow = true;
 
-    // Arched stone bridge walkway flanking the canal edge
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, pool.d + 0.46), floorMat);
-    bridge.position.set(pool.x > 0 ? pool.x - pool.w * 0.5 - 0.35 : pool.x + pool.w * 0.5 + 0.35, 0.12, pool.z);
+    // Wide Arched Stone Bridge spanning between the glowing emerald canals!
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.26, pool.d + 0.72), floorMat);
+    bridge.position.set(pool.x > 0 ? pool.x - pool.w * 0.5 - 0.52 : pool.x + pool.w * 0.5 + 0.52, 0.13, pool.z);
     bridge.castShadow = true;
     bridge.receiveShadow = true;
 
-    const glowLight = new THREE.PointLight(0x20f58e, 2.6, 5.8, 1.7);
-    glowLight.position.set(pool.x, 0.65, pool.z);
+    const glowLight = new THREE.PointLight(0x22f592, 3.0, 6.4, 1.6);
+    glowLight.position.set(pool.x, 0.7, pool.z);
     root.add(curb, surface, bridge, glowLight);
     acidMeshes.push({ pool, surfaceMat });
   }
@@ -658,24 +722,24 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     spikeFixtures.push({ spec: sg, spikesGroup, active: false });
   }
 
-  // Flickering Torch Braziers (first 2 opposing braziers cast real PCFSoftShadowMap dynamic shadows!; combat rooms also include 1 ignitable unlit brazier)
+  // Flickering Torch Braziers
   const brazierFixtures = room.layout.braziers.map((b, idx) => {
     const isUnlitTactical = (room.kind === 'combat' || room.kind === 'elite') && idx === 4 && b.lit === undefined;
     const spec = isUnlitTactical ? { ...b, lit: false } : b;
-    const castsShadow = idx === 0 || idx === 1;
+    const castsShadow = idx === 0 || idx === 2;
     const fix = buildBrazierFixture(spec, theme, colMat, castsShadow);
     root.add(fix.group);
     return fix;
   });
 
-  // Banded Oak Barrels & Explosive Alchemical Oil Urns!
+  // Banded Oak Barrels & Explosive Alchemical Oil Urns
   const propEntries = new Map();
   const barrelOak = getOakAndIronMaterial('barrel');
   const oilUrnMat = new THREE.MeshStandardMaterial({
-    color: 0x9c281c,
-    emissive: 0xff5418,
-    emissiveIntensity: 0.35,
-    roughness: 0.26,
+    color: 0xa62a1c,
+    emissive: 0xff5a1a,
+    emissiveIntensity: 0.4,
+    roughness: 0.24,
     metalness: 0.32,
   });
 
@@ -690,7 +754,6 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
       body.position.y = 0.4;
       pGroup.add(body);
     } else {
-      // Sculpted Explosive Alchemical Oil Amphora with glowing fiery hazard ring
       const belly = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), oilUrnMat);
       belly.scale.set(1, 1.24, 1);
       belly.position.y = 0.42;
@@ -698,7 +761,7 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
       neck.position.y = 0.84;
       const runeRing = new THREE.Mesh(
         new THREE.TorusGeometry(0.35, 0.032, 6, 16),
-        new THREE.MeshBasicMaterial({ color: 0xffa834 }),
+        new THREE.MeshBasicMaterial({ color: 0xffb238 }),
       );
       runeRing.rotation.x = Math.PI / 2;
       runeRing.position.y = 0.45;
@@ -717,8 +780,9 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     const c = room.layout.chest;
     const builtChest = buildOrnateChestMesh(room.chestOpened);
     builtChest.group.position.set(c.x, 0, c.z);
-    const chestLight = new THREE.PointLight(0xffcf4d, 4.2, 8.5, 1.5);
-    chestLight.position.set(0, 1.45, 0.35);
+    builtChest.group.rotation.y = Math.PI / 5;
+    const chestLight = new THREE.PointLight(0xffcf4d, 4.8, 9.0, 1.5);
+    chestLight.position.set(0, 1.5, 0.35);
     builtChest.group.add(chestLight, createContactShadowDisc(0.95, 0.52));
     root.add(builtChest.group);
 
@@ -738,10 +802,10 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     horn.rotation.z = -Math.PI / 2;
     horn.position.set(0.66, 0.76, 0);
     const runeCrystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.28, 0),
+      new THREE.OctahedronGeometry(0.3, 0),
       new THREE.MeshBasicMaterial({ color: 0x38eeff }),
     );
-    runeCrystal.position.y = 1.38;
+    runeCrystal.position.y = 1.4;
     runeCrystal.userData.noShadow = true;
     anvilGroup.add(plinth, anvilBody, horn, runeCrystal);
     enableShadowRecursive(anvilGroup, true, true);
@@ -766,7 +830,7 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), new THREE.MeshBasicMaterial({ color: 0x8cffcb }));
     crystal.position.y = 1.55;
     crystal.userData.noShadow = true;
-    const sLight = new THREE.PointLight(0x2df598, 4.0, 9.0, 1.5);
+    const sLight = new THREE.PointLight(0x2df598, 4.2, 9.0, 1.5);
     sLight.position.y = 1.75;
     sGroup.add(basin, pool, crystal, sLight);
     enableShadowRecursive(sGroup, true, true);
@@ -775,7 +839,7 @@ export function buildTorchlitRoomScene(scene, room, floorNumber) {
     shrineFixture = { group: sGroup, crystal, sLight, data: s };
   }
 
-  // Interconnected Next-Room Portcullis Archways & Adjacent 3D Preview Rooms
+  // Connected Doors (North & West vaulted portcullis archways; East & South cutaway stone bridges)
   const doorFixtures = Object.values(room.doors).map((door) => {
     const df = buildDoorArchwayMesh(door, room, floorMat, wallMat, colMat, trimMat);
     root.add(df.group);
@@ -836,9 +900,9 @@ export function updateFlickeringBraziers(roomScene, simTime) {
   }
 
   for (const df of roomScene.doorFixtures) {
-    if (df.emblemMesh && df.door.direction !== 'south') {
+    if (df.emblemMesh) {
       df.emblemMesh.rotation.y = simTime * 1.6;
-      df.emblemMesh.position.y = 3.85 + Math.sin(simTime * 2.8) * 0.09;
+      df.emblemMesh.position.y = 3.86 + Math.sin(simTime * 2.8) * 0.09;
     }
     if (df.portcullisGroup) {
       const targetY = df.door.unlocked ? 2.18 : 0;
@@ -847,7 +911,7 @@ export function updateFlickeringBraziers(roomScene, simTime) {
   }
 
   for (const am of roomScene.acidMeshes) {
-    am.surfaceMat.emissiveIntensity = 0.78 + Math.sin(simTime * 4.2) * 0.14;
+    am.surfaceMat.emissiveIntensity = 0.82 + Math.sin(simTime * 4.2) * 0.14;
   }
 
   for (const sf of roomScene.spikeFixtures) {
@@ -860,7 +924,7 @@ export function updateFlickeringBraziers(roomScene, simTime) {
 
   if (roomScene.chestFixture?.runeCrystal) {
     roomScene.chestFixture.runeCrystal.rotation.y = simTime * 2.1;
-    roomScene.chestFixture.runeCrystal.position.y = 1.38 + Math.sin(simTime * 3.2) * 0.08;
+    roomScene.chestFixture.runeCrystal.position.y = 1.4 + Math.sin(simTime * 3.2) * 0.08;
   }
   if (roomScene.shrineFixture?.crystal) {
     roomScene.shrineFixture.crystal.rotation.y = simTime * 1.9;

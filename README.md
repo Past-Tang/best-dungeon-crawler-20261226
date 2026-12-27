@@ -10,14 +10,14 @@ Guide **Solenne, Lantern-Vanguard**, across three escalating subterranean floors
 
 ## Highlights
 
-- **Elevated 3D Isometric Cutaway Dungeon with Dynamic Cast Shadows**: Procedural bump-mapped chiseled flagstones, inlaid golden Astrolabe mosaics, interconnected see-through iron-portcullis archways revealing adjacent Treasure Reliquaries, Healing Shrines, and Descending Stone Stairwells, illuminated by warm flickering `PCFSoftShadowMap` braziers and rising ember sparks.
+- **45° Diamond-Isometric Multi-Room Dungeon Architecture**: Continuous multi-chamber 3D dungeon vistas with connected stone corridor bridges, see-through wrought-iron portcullis archways revealing neighbouring Treasure Reliquaries, Healing Shrines, and Descending Stone Stairwells, cutaway near-parapets, procedural bump-mapped flagstones, and dynamic `PCFSoftShadowMap` torch shadows.
 - **Tactile Environmental Combat**: Shatter explosive Alchemical Oil Urns into blazing fire-zones and ignite unlit runic braziers to burn and expose foes (`+25%` damage vulnerability).
 - **Gear That Visibly Changes Combat**:
   - *Sunforged Broadsword*: Blazing `145°` golden-orange crescent cleave with heavy knockback and *Solar Judgement Slam*.
   - *Stormglass Twin-Glaive*: Whirling `360°` electric-cyan spin that arcs chain lightning across nearby monsters.
   - *Frostfire Astral Staff*: Fires a 3-bolt spread volley of piercing crystalline projectiles plus an aimed *Astrolabe Shatter Nova*.
   - *Sun-King Astrolabe Halberd*: Legendary `185°` molten eclipse sweep that launches a burning crescent wave.
-- **Readable Monster Bestiary & 3-Floor Escalation**: Battle *Cinder-Bone Marauders*, flanking *Clockwork Ember-Hounds*, splitting *Verdant Plague-Slimes*, telegraphing *Obsidian Gargoyle Wardens*, and *Vaelgor, The Brass Bell-Colossus*.
+- **High-Contrast Monster Bestiary & 3-Floor Escalation**: Battle crowned *Crypt Bone-Knights*, flanking *Clockwork Cinder-Stalkers*, glistening *Alchemical Mire-Slimes*, levitating *Arcane Lich-Priests*, magma-veined *Crimson Gargoyle Executioners*, and *Vaelgor, The Brass Bell-Colossus*.
 - **Complete Dungeon HUD & Non-Occluding Gear Drawer**: Always-visible Ruby Health & Cyan Astral Ward bars, live Explored-Floor Minimap with door reward icons, 6-slot quick gear belt, glowing floor loot beams, and a `[I]` left-side Equipment & 12-Slot Backpack Drawer.
 
 ## Controls

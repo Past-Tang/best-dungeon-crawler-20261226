@@ -1,12 +1,12 @@
-// Elevated 3D isometric (~49 deg) camera rig, smooth follow with drawer framing offset, hit-shake, and floor aim raycasting.
+// True 45-degree diamond-isometric (+d, +h, +d) camera rig over interconnected multi-room 3D dungeon architecture.
 import * as THREE from '../vendor/three.min.js';
 
-const CAMERA_OFFSET = new THREE.Vector3(1.75, 12.3, 10.6);
-const LOOK_HEIGHT = 0.5;
+const CAMERA_OFFSET = new THREE.Vector3(10.2, 12.6, 10.2);
+const LOOK_HEIGHT = 0.48;
 
 export function createIsometricCameraRig(viewportWidth = 1280, viewportHeight = 800) {
-  const camera = new THREE.PerspectiveCamera(38, viewportWidth / Math.max(1, viewportHeight), 0.5, 95);
-  const focus = new THREE.Vector3(0, LOOK_HEIGHT, 0.2);
+  const camera = new THREE.PerspectiveCamera(36.5, viewportWidth / Math.max(1, viewportHeight), 0.5, 110);
+  const focus = new THREE.Vector3(0, LOOK_HEIGHT, 0);
   camera.position.copy(focus).add(CAMERA_OFFSET);
   camera.lookAt(focus);
 
@@ -21,7 +21,7 @@ export function createIsometricCameraRig(viewportWidth = 1280, viewportHeight = 
     focus,
     shakeTrauma: 0,
     shakeClock: 0,
-    drawerBiasX: 0,
+    drawerBias: 0,
     raycaster,
     floorPlane,
     ndcVec,
@@ -40,19 +40,19 @@ export function addCameraHitShake(rig, amount = 0.25) {
 }
 
 export function updateCameraFollowAndShake(rig, heroPos, room, dt, drawerOpen = false, instant = false) {
-  // When the left 36% inventory drawer is open, shift camera look focus slightly left so the 3D room centers in the right 64%
-  const targetBiasX = drawerOpen ? -2.35 : 0;
-  rig.drawerBiasX = instant
-    ? targetBiasX
-    : rig.drawerBiasX + (targetBiasX - rig.drawerBiasX) * Math.min(1, dt * 10);
+  // At 45-deg (+X, +Z) camera, screen-right is (+0.7071, 0, -0.7071); shift focus along -screenRight to center room in right 66% when drawer is open
+  const targetBias = drawerOpen ? 2.45 : 0;
+  rig.drawerBias = instant
+    ? targetBias
+    : rig.drawerBias + (targetBias - rig.drawerBias) * Math.min(1, dt * 10);
 
-  const maxPanX = Math.max(1.2, (room?.halfW || 8.2) - 5.4);
-  const maxPanZ = Math.max(1.0, (room?.halfD || 6.0) - 4.1);
-  const clampedHeroX = Math.max(-maxPanX, Math.min(maxPanX, heroPos.x * 0.58));
-  const clampedHeroZ = Math.max(-maxPanZ, Math.min(maxPanZ, heroPos.z * 0.55 - 0.35));
+  const maxPanX = Math.max(1.4, (room?.halfW || 8.4) - 4.8);
+  const maxPanZ = Math.max(1.2, (room?.halfD || 6.4) - 3.8);
+  const clampedHeroX = Math.max(-maxPanX, Math.min(maxPanX, heroPos.x * 0.52 - 0.35));
+  const clampedHeroZ = Math.max(-maxPanZ, Math.min(maxPanZ, heroPos.z * 0.52 - 0.35));
 
-  const desiredX = clampedHeroX + rig.drawerBiasX;
-  const desiredZ = clampedHeroZ;
+  const desiredX = clampedHeroX - rig.drawerBias * 0.7071;
+  const desiredZ = clampedHeroZ + rig.drawerBias * 0.7071;
 
   if (instant) {
     rig.focus.set(desiredX, LOOK_HEIGHT, desiredZ);

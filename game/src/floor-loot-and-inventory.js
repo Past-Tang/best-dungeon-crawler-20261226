@@ -92,22 +92,25 @@ export function spawnFloorLootEntity(scene, floorLoots, item, x, z) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
 
-  // Ground glowing rarity ring
+  // Ground glowing double rarity halo + bold 1.4x sculpted 3D loot item mesh so loot reads visually without DOM clutter!
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.34, 0.5, 24),
-    new THREE.MeshBasicMaterial({
-      color: beamHex,
-      transparent: true,
-      opacity: 0.88,
-      side: THREE.DoubleSide,
-    }),
+    new THREE.RingGeometry(0.46, 0.66, 28),
+    new THREE.MeshBasicMaterial({ color: beamHex, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.026;
-  group.add(ring);
+  ring.userData.noShadow = true;
 
-  // Vertical translucent rarity light-pillar (reads unmistakably at 768x480 and 256x160!)
-  const beamHeight = item.rarity === 'legendary' ? 2.65 : 2.1;
+  const innerDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 20),
+    new THREE.MeshBasicMaterial({ color: beamHex, transparent: true, opacity: 0.24, side: THREE.DoubleSide }),
+  );
+  innerDisc.rotation.x = -Math.PI / 2;
+  innerDisc.position.y = 0.022;
+  innerDisc.userData.noShadow = true;
+  group.add(ring, innerDisc);
+
+  const beamHeight = item.rarity === 'legendary' ? 2.85 : 2.25;
   const beamMat = new THREE.MeshBasicMaterial({
     color: beamHex,
     transparent: true,
@@ -116,14 +119,13 @@ export function spawnFloorLootEntity(scene, floorLoots, item, x, z) {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-  const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.28, beamHeight, 12, 1, true),
-    beamMat,
-  );
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.34, beamHeight, 14, 1, true), beamMat);
   beam.position.y = beamHeight * 0.5;
+  beam.userData.noShadow = true;
   group.add(beam);
 
   const itemMesh = buildLootItem3DMesh(item, beamHex);
+  itemMesh.scale.setScalar(1.42);
   group.add(itemMesh);
 
   scene.add(group);
