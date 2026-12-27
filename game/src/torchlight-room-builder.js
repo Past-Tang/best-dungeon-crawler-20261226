@@ -149,9 +149,9 @@ function buildCutawayBridgeExit(door, room, floorMat, wallMat, trimMat) {
   const hd = room.halfD;
 
   if (door.direction === 'east') {
-    // Rotate +PI/2 so local -Z points outward along +X!
+    // Rotate -PI/2 so local -Z (0, 0, -1) maps to (+1, 0, 0) outward along +X!
     group.position.set(hw, 0, -0.3);
-    group.rotation.y = Math.PI / 2;
+    group.rotation.y = -Math.PI / 2;
   } else {
     // Rotate PI so local -Z points outward along +Z!
     group.position.set(0, 0, hd);
